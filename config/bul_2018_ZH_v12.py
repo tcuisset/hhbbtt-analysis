@@ -92,7 +92,7 @@ def get_datasets_ZH_2018(self):
         # (exact same zh_zbb_htt_signal, you can even symlink the dataset to avoid reprocessing)
         Dataset("zh_ztt_hbb",
             folder=p + "ZH_Hbb_Zll",
-            process=self.processes.get("zh_ztt_hbb_signal"),
+            process=self.processes.get("zh_ztt_hbb"),
             xs=self.cross_section_dict["zh_ztt_hbb_signal"], # genfilter_denominator_weights=True
             categorization_merging={'': 1},
             preplot_htcondor_workflow_params={"resolved_2b_HPSTau":{"request_cpus":8}},
