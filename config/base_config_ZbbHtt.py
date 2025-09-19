@@ -54,12 +54,18 @@ class ConfigZbbHtt(BaseConfig):
     def add_categories(self, **kwargs):
         categories = super().add_categories(**kwargs)
 
+        # For the elliptical cut (& ZH orthogonal cut) we need to use softdrop mass instead of AK8 jet mass
+        # as otherwise the scale shifts with the resonance mass. 
+        # Kind of a hack to replace {{Zbb_mass_ellipse}} with the ternary if/else (because using the {{}} replacement feature in a nested way does not work)
+        bb_mass_ellipse = "{{Zbb_mass_ellipse}}", "(std::abs(jetCategory) == 2 ? fatjet_msoftdrop : {{Zbb_mass}})"
         elliptical_cut_90 = ("((({{Htt_svfit_mass}} - 125.0) * ({{Htt_svfit_mass}} - 125.0) / (100.0 * 100.0)"
-                " + ({{Zbb_mass}} - 85.0) * ({{Zbb_mass}} - 85.0) / (131.0 * 131.0)) < 1)")
+                " + ({{Zbb_mass_ellipse}} - 85.0) * ({{Zbb_mass_ellipse}} - 85.0) / (131.0 * 131.0)) < 1)")
+        elliptical_cut_90 = elliptical_cut_90.replace(*bb_mass_ellipse)
         elliptical_cut_90_inv = f"!({elliptical_cut_90})"
 
         # orthogonality condition between ZbbHtt & ZttHbb
-        orthogonality = "({{Zbb_mass}} <= 1.33*{{Htt_svfit_mass}} - 40)"
+        orthogonality = "({{Zbb_mass_ellipse}} <= 1.33*{{Htt_svfit_mass}} - 40)"
+        orthogonality = orthogonality.replace(*bb_mass_ellipse)
 
         # old elliptical cut pre-21/05/24
         # elliptical_cut_90 = ("((({{Htt_svfit_mass}} - 129.) * ({{Htt_svfit_mass}} - 129.) / (113. * 113.)"
@@ -209,7 +215,8 @@ class ConfigZbbHtt(BaseConfig):
                 x_title=Label("Z(b#bar{b}) mass"),
                 units="GeV", tags=["cat"],
                 **self.jet_systs_params),
-            Feature("Zbb_mass_ellipse", "Zbb_mass", binning=(50, 0, 500),
+            # For elliptical cut we use softdrop mass in boosted-bb category
+            Feature("Zbb_mass_ellipse", "std::abs(jetCategory) == 2 ? fatjet_msoftdrop : {{Zbb_mass}}", binning=(50, 0, 500),
                 x_title=Label("Z(b#bar{b}) mass"),
                 units="GeV", tags=["cat", "extra"],
                 **self.jet_systs_params),

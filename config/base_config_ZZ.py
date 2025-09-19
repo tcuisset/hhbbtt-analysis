@@ -77,8 +77,13 @@ class Config(BaseConfig):
         elliptical_cut_90_inv_old = ("(({{Ztt_svfit_mass}} - 100.) * ({{Ztt_svfit_mass}} - 100.) / (126. * 126.)"
                 " + ({{Zbb_mass}} - 81.) * ({{Zbb_mass}} - 81.) / (142. * 142.)) >= 1)")
         
+        # For the elliptical cut (& ZH orthogonal cut) we need to use softdrop mass instead of AK8 jet mass
+        # as otherwise the scale shifts with the resonance mass. 
+        # Kind of a hack to replace {{Zbb_mass_ellipse}} with the ternary if/else (because using the {{}} replacement feature in a nested way does not work)
+        bb_mass_ellipse = "{{Zbb_mass_ellipse}}", "(std::abs(jetCategory) == 2 ? fatjet_msoftdrop : {{Zbb_mass}})"
         elliptical_cut_90 = ("((({{Ztt_svfit_mass}} - 95.0) * ({{Ztt_svfit_mass}} - 95.0) / (120 * 120)"
-                    " + ({{Zbb_mass}} - 85.0) * ({{Zbb_mass}} - 85.0) / (165.5 * 165.5)) < 1)")
+                    " + ({{Zbb_mass_ellipse}} - 85.0) * ({{Zbb_mass_ellipse}} - 85.0) / (165.5 * 165.5)) < 1)")
+        elliptical_cut_90 = elliptical_cut_90.replace(*bb_mass_ellipse)
         elliptical_cut_90_inv = f"!({elliptical_cut_90})"
         
         bjets = self.get_bjets_requirements()
@@ -230,7 +235,8 @@ class Config(BaseConfig):
                 x_title=Label("Z(b#bar{b}) mass"),
                 units="GeV", tags=["cat"],
                 **self.jet_systs_params),
-            Feature("Zbb_mass_ellipse", "Zbb_mass", binning=(100, 0, 400),
+            # For elliptical cut we use softdrop mass in boosted-bb category
+            Feature("Zbb_mass_ellipse", "std::abs(jetCategory == 2) ? fatjet_msoftdrop : {{Zbb_mass}}", binning=(100, 0, 400),
                 x_title=Label("Z(b#bar{b}) mass"),
                 units="GeV", tags=["extra"],
                 **self.jet_systs_params),

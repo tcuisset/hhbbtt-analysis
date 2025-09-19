@@ -54,18 +54,24 @@ class ConfigZttHbb(BaseConfig):
     def add_categories(self, **kwargs):
         categories = super().add_categories(**kwargs)
 
+        # For the elliptical cut (& ZH orthogonal cut) we need to use softdrop mass instead of AK8 jet mass
+        # as otherwise the scale shifts with the resonance mass. 
+        # Kind of a hack to replace {{Zbb_mass_ellipse}} with the ternary if/else (because using the {{}} replacement feature in a nested way does not work)
+        bb_mass_ellipse = "{{Hbb_mass_ellipse}}", "(std::abs(jetCategory) == 2 ? fatjet_msoftdrop : {{Hbb_mass}})"
         elliptical_cut_90 = ("((({{Ztt_svfit_mass}} - 85.0) * ({{Ztt_svfit_mass}} - 85.0) / ( 92.0 *  92.0)"
-                " + ({{Hbb_mass}} - 115.0) * ({{Hbb_mass}} - 115.0) / (130.0 * 130.0)) < 1)")
+                " + ({{Hbb_mass_ellipse}} - 115.0) * ({{Hbb_mass_ellipse}} - 115.0) / (130.0 * 130.0)) < 1)")
+        elliptical_cut_90 = elliptical_cut_90.replace(*bb_mass_ellipse)
         elliptical_cut_90_inv = f"!({elliptical_cut_90})"
 
         # orthogonality condition between ZbbHtt & ZttHbb
-        orthogonality = "({{Hbb_mass}} > 1.33*{{Ztt_svfit_mass}} - 40)"
+        orthogonality = "({{Hbb_mass_ellipse}} > 1.33*{{Ztt_svfit_mass}} - 40)"
+        orthogonality = orthogonality.replace(*bb_mass_ellipse)
 
         # old elliptical cut pre-21/05/24
         # elliptical_cut_90 = ("((({{Ztt_svfit_mass}} - 91.) * ({{Ztt_svfit_mass}} - 91.) / (83. * 83.)"
-        #         " + ({{Hbb_mass}} - 102.) * ({{Hbb_mass}} - 102.) / (143. * 143.)) < 1)")
+        #         " + ({{Hbb_mass_ellipse}} - 102.) * ({{Hbb_mass_ellipse}} - 102.) / (143. * 143.)) < 1)")
         # elliptical_cut_90_inv = ("((({{Ztt_svfit_mass}} - 91.) * ({{Ztt_svfit_mass}} - 91.) / (83. * 83.)"
-        #         " + ({{Hbb_mass}} - 102.) * ({{Hbb_mass}} - 102.) / (143. * 143.)) >= 1)")
+        #         " + ({{Hbb_mass_ellipse}} - 102.) * ({{Hbb_mass_ellipse}} - 102.) / (143. * 143.)) >= 1)")
 
         cat_reqs = self.get_categories_requirements()
         
@@ -194,7 +200,8 @@ class ConfigZttHbb(BaseConfig):
                 x_title=Label("H(b#bar{b}) mass"),
                 units="GeV", tags=["cat"],
                 **self.jet_systs_params),
-            Feature("Hbb_mass_ellipse", "Hbb_mass", binning=(50, 0, 500),
+            # For elliptical cut we use softdrop mass in boosted-bb category
+            Feature("Hbb_mass_ellipse", "std::abs(jetCategory == 2) ? fatjet_msoftdrop : {{Hbb_mass}}", binning=(50, 0, 500),
                 x_title=Label("H(b#bar{b}) mass"),
                 units="GeV", tags=["cat", "extra"],
                 **self.jet_systs_params),
