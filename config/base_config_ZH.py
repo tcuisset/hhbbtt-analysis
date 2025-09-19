@@ -303,3 +303,91 @@ def get_ZH_common_processes():
 
     return ObjectCollection(processes), process_group_names, process_training_names
 
+
+def get_ZH_process_groups(process_group_name, category, region):
+    if process_group_name in ["datacard_auto", "datacard_res_auto"]:
+        common = {
+            **(
+                {"zh_zbb_htt_signal" : None, "zh_ztt_hbb_signal":None} if process_group_name == "datacard_auto"
+                else {
+                    **{f"Zprime_Zh_Zbbhtautau_M{mass}":None for mass in resonant_masses_ZH},
+                    **{f"Zprime_Zh_Ztautauhbb_M{mass}":None for mass in resonant_masses_ZH},
+                    # "zz_bbtt":None
+                }
+            ),
+            "dy" : None,
+            "tt" : None,
+            "data" : None,
+        }
+        if "resolved_1b" in category.name:
+            if ("etau" in region.name or "mutau" in region.name):
+                return { # wjets, tw, vv // ewk, singlet
+                    **common,
+                    "wjets":None,
+                    # "tw":None,
+                    "t_tW_ttX":["singlet", "tw", "ttH", "ttx"],
+                    "vv_v":None,
+                    "others":["wh", "zh", "ggZH", "ggH_ZZ", "ggf_sm", "ewk"], # maybe ewk should be separated (at least for tautau)
+                }
+            elif "tautau" in region.name:
+                return { # wjets, tw, vv // ewk, singlet
+                    **common,
+                    "wjets_ewk":["wjets", "ewk"],
+                    # "tw":None,
+                    "t_tW_ttX":["singlet", "tw", "ttH", "ttx"],
+                    "vv_v":None,
+                    "others":["wh", "zh", "ggZH", "ggH_ZZ", "ggf_sm"], 
+                }
+        elif "resolved_2b" in category.name:
+            if ("etau" in region.name or "mutau" in region.name):
+                return { # tW, ewk // singlet, ttx, vv
+                    **common,
+                    "wjets":None,
+                    "t_tW_ttX":["singlet", "tw", "ttH", "ttx"],
+                    # "tw":None,
+                    # "singlet":None,
+                    # "ttX":["ttH", "ttx"],
+                    "others":["vv_v", "ewk", "wh", "zh", "ggZH", "ggH_ZZ", "ggf_sm"]
+                }
+            elif "tautau" in region.name:
+                return {
+                    **common,
+                    "wjets_ewk":["wjets", "ewk"],
+                    # "t_tW":["singlet", "tw"],
+                    # "ttX":["ttH", "ttx"],
+                    "t_tW_ttX":["singlet", "tw", "ttH", "ttx"],
+                    # "VH":["wh", "zh", "ggZH", "ggH_ZZ", "ggf_sm"],
+                    "VV_VVV_VH":["vv_v", "wh", "zh", "ggZH", "ggH_ZZ", "ggf_sm"],
+                }
+        elif "boosted_bb_HPS" in category.name:
+            if ("etau" in region.name or "mutau" in region.name):
+                return {
+                    **common,
+                    "wjets_ewk":["wjets", "ewk"],
+                    # "ewk":None,
+                    "t_tW_ttX":["singlet", "tw", "ttH", "ttx"],
+                    # "ttX":[],
+                    # "vv_v":None,
+                    "VV_VVV_VH":["vv_v", "wh", "zh", "ggZH", "ggH_ZZ", "ggf_sm"],
+                }
+            elif "tautau" in region.name:
+                return {
+                    **common,
+                    "vv_v":None,
+                    # "ewk":None, # ewk is non-nregliible in ZttHbb but negligible in ZbbHtt
+                    "higgs": None,#["wh", "zh", "ggZH", "ggH_ZZ", "ggf_sm"],
+                    # "ttX":["ttH", "ttx"],
+                    "others":["wjets", "tw", "singlet", "ewk", "ttx"]
+                }
+        elif "boosted_bb_boostedTau" in category.name:
+            #if ("etau" in region.name or "mutau" in region.name):
+                return { # [wjets, VV_V, tw, ttX=ttH,ttx ewk, others=singlet,wh,zh]
+                    **common,
+                    "wjets":None,
+                    "vv_v":None,
+                    "t_tW_ttX":["singlet", "tw", "ttH", "ttx"],
+                    #"ttX":[],
+                    "others":["ewk", "wh", "zh", "ggZH", "ggH_ZZ", "ggf_sm"]
+                }
+    return None
+

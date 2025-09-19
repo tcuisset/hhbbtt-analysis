@@ -646,22 +646,41 @@ class Config(BaseConfig):
             "data"],
         "datacard_zz": [
             "zz_sl_signal",
-            "ttH",
             "dy",
-            "vvv",
-            "ggH_ZZ",
+            "tt",
+            "wjets",
+            "tw",
+            "vv_v",
+
+            "ttH",
             "ttx",
-            "vv",
+            
             "wh",
             "zh",
-            "tw",
+            
             "singlet",
             "ewk",
-            "wjets",
-            "tt",
-            "ggf_sm",
+            
             "data",
         ],
+        # "datacard_zz": [
+        #     "zz_sl_signal",
+        #     "ttH",
+        #     "dy",
+        #     "vvv",
+        #     "ggH_ZZ",
+        #     "ttx",
+        #     "vv",
+        #     "wh",
+        #     "zh",
+        #     "tw",
+        #     "singlet",
+        #     "ewk",
+        #     "wjets",
+        #     "tt",
+        #     "ggf_sm",
+        #     "data",
+        # ],
         "datacard_zz_res": [
             *[f"ggXZZbbtt_M{mass}" for mass in res_mass_ZZ],
             "zz_bbtt",
@@ -745,3 +764,93 @@ class Config(BaseConfig):
         }
         return processes, process_group_names, process_training_names
 
+    def get_process_groups(self, process_group_name, category, region):
+        # Leading processes in (aside from dy tt) :
+        # - res1b e/mutau:  wjets, tw, vv, singlet, ewk                         [others=ttH,ttx,wh,zh]
+        # - res1b tautau :  wjets, tw, vv, ewk, singlet, // ttx, tth, zh, wh    [VH=zh,wh, ttX=ttH,ttx]
+        # - res2b e/mutau : tw, wjets, singlet // ttx, ttH, ewk                 [others=vv_v,ewk,wh,zh   ttX=ttx,ttH]
+        # - res2b tautau :  tw, ttH, zh, ewk, // ttx, vv, singlet, wjets        [t_tW=singlet,tw ttX=ttH,ttx ewk VH=zh,wh V_VV_VVV=vv_v,wjets]
+        # - boosted HPS emutau : tw, wjets, ewk // vv, ttx, ttH                 [t_tW=singlet,tw wjets ewk ttX=ttH,ttx VV_V VH=wh,zh]
+        # - boosted HPS tautau : vv, ewk, zh, ttH //  wh, ttx, ggf_sm           [VV_V, ewk, VH=wh,zh ttX=tthH,ttx others=wjets,tw,singlet]
+        # - boostedTau etau : wjets, vv, tw, ttx, ewk // singlet, ttH           [wjets, VV_V, tw, ttX=ttH,ttx ewk, others=singlet,wh,zh]
+        # - boostedTau mutau : tw, wjets ewk, vv // ttH, zh, singlet            [wjets, VV_V, tw, ttX=ttH,ttx ewk, others=singlet,wh,zh]
+        # - boostedTau tautau : tw, wjets, ewk, ttx // vv, singlet, ttH, zh     [wjets, VV_V, tw, ttX=ttH,ttx ewk, others=singlet,wh,zh]
+        # never used : ggH_ZZ, ggf_sm
+
+        if process_group_name in ["datacard_auto", "datacard_res_auto"]:
+            common = {
+                **({"zz_sl_signal" : None} if process_group_name == "datacard_auto" else {**{f"ggXZZbbtt_M{mass}":None for mass in res_mass_ZZ}}),
+                "dy" : None,
+                "tt" : None,
+                "data" : None,
+            }
+            # We use vv_v_noParent as process so we can differentiate from vv_v in the parent of processes chain and 
+            vv_v_content = {"vv_v":None}#["vv_v"]
+            # if process_group_name == "datacard_res_auto":
+                # vv_v_content.append("zz_bbtt")
+            if "resolved_1b" in category.name:
+                #if ("etau" in region.name or "mutau" in region.name):
+                return {
+                    **common,
+                    "wjets":None,
+                    "tw":None,
+                    **vv_v_content,
+                    "singlet":None,
+                    "ewk":None,
+                    "ttX":["ttH", "ttx"],
+                    "VH":["wh", "zh", "ggZH", "ggH_ZZ", "ggf_sm"],
+                }
+                #elif "tautau" in region.name:
+            elif "resolved_2b" in category.name:
+                if ("etau" in region.name or "mutau" in region.name):
+                    return {
+                        **common,
+                        "wjets":None,
+                        "tw":None,
+                        "singlet":None,
+                        "ttX":["ttH", "ttx"],
+                        "others":[*vv_v_content, "ewk", "wh", "zh", "ggZH", "ggH_ZZ", "ggf_sm"]
+                    }
+                elif "tautau" in region.name:
+                    return {
+                        **common,
+                        "wjets_ewk":["wjets", "ewk"],
+                        # "t_tW":["singlet", "tw"],
+                        # "ttX":["ttH", "ttx"],
+                        "t_tW_ttX":["singlet", "tw", "ttH", "ttx"],
+                        # "VH":["wh", "zh", "ggZH", "ggH_ZZ", "ggf_sm"],
+                        "VV_VVV_VH":[*vv_v_content, "wh", "zh", "ggZH", "ggH_ZZ", "ggf_sm"],
+                    }
+            elif "boosted_bb_HPS" in category.name:
+                if ("etau" in region.name or "mutau" in region.name):
+                    return {
+                        **common,
+                        "wjets_ewk":["wjets", "ewk"],
+                        # "ewk":None,
+                        "t_tW_ttX":["singlet", "tw", "ttH", "ttx"],
+                        # "ttX":[],
+                        # "vv_v_noParent":None,
+                        "VV_VVV_VH":[*vv_v_content, "wh", "zh", "ggZH", "ggH_ZZ", "ggf_sm"],
+                    }
+                elif "tautau" in region.name:
+                    return {
+                        **common,
+                        **vv_v_content,
+                        # "ewk":None,
+                        "higgs": None,#["wh", "zh", "ggZH", "ggH_ZZ", "ggf_sm"],
+                        # "ttX":["ttH", "ttx"],
+                        "others":["wjets", "tw", "singlet", "ewk", "ttx"]
+                    }
+            elif "boosted_bb_boostedTau" in category.name:
+                #if ("etau" in region.name or "mutau" in region.name):
+                return { # [wjets, VV_V, tw, ttX=ttH,ttx ewk, others=singlet,wh,zh]
+                    **common,
+                    "wjets":None,
+                    **vv_v_content,
+                    "t_tW_ttX":["singlet", "tw", "ttH", "ttx"],
+                    #"ttX":[],
+                    "others":["ewk", "wh", "zh", "ggZH", "ggH_ZZ", "ggf_sm"]
+                }
+            else:
+                raise ValueError(category)
+        return None

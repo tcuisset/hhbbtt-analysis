@@ -6,7 +6,7 @@ from analysis_tools.utils import DotDict, join_root_selection as jrs
 from plotting_tools import Label
 
 from config.base_config import get_common_processes, BaseConfig
-from config.base_config_ZH import get_ZH_common_features, get_ZH_common_processes, resonant_masses_ZH, reduced_resonant_masses_ZH
+from config.base_config_ZH import get_ZH_common_features, get_ZH_common_processes, get_ZH_process_groups, resonant_masses_ZH, reduced_resonant_masses_ZH
 
 class ConfigZbbHtt(BaseConfig):
     def __init__(self, *args, **kwargs):
@@ -331,3 +331,6 @@ class ConfigZbbHtt(BaseConfig):
         ]
         })
         return processes, process_group_names, process_training_names
+    
+    def get_process_groups(self, process_group_name, category, region):
+        return get_ZH_process_groups(process_group_name=process_group_name, category=category, region=region)
