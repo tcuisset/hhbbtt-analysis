@@ -4,7 +4,7 @@ from analysis_tools.utils import DotDict, join_root_selection as jrs
 from plotting_tools import Label
 import itertools
 import numpy as np
-import sys
+import sys, json
 
 from config.base_config import get_common_processes, BaseConfig
 
@@ -194,6 +194,71 @@ class Config(BaseConfig):
             if "tautau" in region_name: dnn_rebinning_target_bin_count = 7
         
         return dnn_rebinning_target_bin_count
+    
+    def get_rebinning_parameters(self, feature, category, region,):
+        """ rebinning edges for "template" mode i.e. hardcoded bin edges """
+        jet_category = category.get_aux("jet_category")
+        tau_category = category.get_aux("tau_category")
+        region_name = region.name if region else ""
+
+        if feature.has_tag("mass_cards"):
+            def adjust_list_to_edges(new_edges):
+                """ Make sure the new edges are also bin edges of the previous feature """
+                if isinstance(feature.binning, tuple):
+                    old_edges = np.arange(*feature.binning)
+                else:
+                    old_edges = np.array(feature.binning)
+                aligned_edges = [min(old_edges, key=lambda x: abs(x - val)) for val in new_edges]
+                unique_aligned_edges = sorted(list(set(aligned_edges)))
+                if len(unique_aligned_edges) != len(aligned_edges):
+                    seen = {} # finding duplicated edges
+                    print(f"WARNING get_rebinning_parameters : some bin edges for {feature.name} got duplicated : { {x for x in aligned_edges if x in seen or seen.add(x)} }")
+                return unique_aligned_edges
+                
+            ## assuming the feature is KinFit
+            if jet_category == "boosted_bb" and tau_category=="boostedTau":
+                return adjust_list_to_edges([0, 400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2100, 2500, 5500])
+            elif jet_category == "boosted_bb" and tau_category=="HPSTau":
+                if "tautau" in region_name:
+                    return adjust_list_to_edges([0, 400, 500,  600, 700, 800, 900, 1100,  1300, 5500])
+                else:
+                    return adjust_list_to_edges([0, 300, 400, 500,  600, 700, 800, 900, 1100, 1300, 5500])
+            elif jet_category == "resolved_2b" or jet_category == "resolved_1b":
+                if "tautau" in region_name:
+                    return adjust_list_to_edges([0, 180, 200, 210, 220, 230, 240, 260, 280, 300, 320, 350, 380, 410, 450, 500, 550, 600, ] + ([ 700, 900, 1500] if jet_category == "resolved_2b" else [700, 800, 900, 1000, 1200, 1500]))
+                else:
+                    return adjust_list_to_edges([0, 180, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300, 320, 340, 360, 380, 400, 430, 460, 500, 540, 580, 650, 750, 900] + ([1100, 1800] if jet_category == "resolved_2b" else [1100, 1300, 1800]))
+            # elif jet_category == "resolved_1b":
+            #     if "tautau" in region_name:
+            #         return adjust_list_to_edges([0, 200, 220, 240, 260, 280, 300, 320, 350, 380, 410, 450, 500, 550, 600, 750, 1500])
+            #     else:
+            #         return adjust_list_to_edges([0, 180, 200, 220, 240, 260, 280, 300, 320, 340, 360, 380, 400, 430, 460, 500, 540, 580, 650, 750, 900, 1500])
+            else: raise ValueError()
+        
+        elif feature.has_tag("dnn"):
+            if feature.has_tag("dnn_nonres"):
+                path = "/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework/studies/dnn/binning_optim_ZZ_SM.json"
+            elif feature.has_tag("dnn_res"):
+                path = "/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework/studies/dnn/binning_optim_ZZ_res.json"
+            else: raise ValueError(feature)
+            with open(path, "rt") as f:
+                all_bounds = json.load(f)
+                mass_dict = all_bounds[category.name.removeprefix("ZZ_EC90_")][region.name.split("_")[0]]
+                if feature.has_tag("dnn_nonres"):
+                    assert isinstance(mass_dict, list) and len(mass_dict)>=2, mass_dict
+                    return mass_dict
+                mass = feature.get_aux("mass")
+                try:
+                    res = mass_dict[str(mass)]
+                    assert isinstance(res, list) and len(res)>=2, mass_dict
+                    return res
+                except KeyError as e:
+                    if mass is not None:
+                        return [feature.binning[0], feature.binning[-1]] # extreme cases with no signal : make one bin
+                    else:
+                        raise e from None
+        else:
+            raise ValueError(feature)
     
     #@override
     def add_features(self):

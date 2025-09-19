@@ -1,5 +1,5 @@
 # Config for ZbbHtt analysis common for all years
-import itertools
+import itertools, json
 import numpy as np
 from analysis_tools import ObjectCollection, Category, Process, Dataset, Feature, Systematic
 from analysis_tools.utils import DotDict, join_root_selection as jrs
@@ -195,6 +195,35 @@ class ConfigZbbHtt(BaseConfig):
             if "tautau" in region_name: dnn_rebinning_target_bin_count = 7
         
         return dnn_rebinning_target_bin_count
+    
+    def get_rebinning_parameters(self, feature, category, region,):
+        """ rebinning edges for "template" mode i.e. hardcoded bin edges """
+        if feature.has_tag("mass_cards"):
+            raise NotImplementedError()
+        elif feature.has_tag("dnn"):
+            if feature.has_tag("dnn_nonres"):
+                path = "/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework/studies/dnn/binning_optim_ZbbHtt_SM.json"
+            elif feature.has_tag("dnn_res"):
+                path = "/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework/studies/dnn/binning_optim_ZbbHtt_res.json"
+            else: raise ValueError(feature)
+            with open(path, "rt") as f:
+                all_bounds = json.load(f)
+                mass_dict = all_bounds[category.name.removeprefix("ZbbHtt_OC90_")][region.name.split("_")[0]]
+                if feature.has_tag("dnn_nonres"):
+                    assert isinstance(mass_dict, list) and len(mass_dict)>=2, mass_dict
+                    return mass_dict
+                mass = feature.get_aux("mass")
+                try:
+                    res = mass_dict[str(mass)]
+                    assert isinstance(res, list) and len(res)>=2, mass_dict
+                    return res
+                except KeyError as e:
+                    if mass is not None:
+                        return [feature.binning[0], feature.binning[-1]] # extreme cases with no signal : make one bin
+                    else:
+                        raise e from None
+        else:
+            raise ValueError(feature)
     
     #@override
     def add_features(self):
