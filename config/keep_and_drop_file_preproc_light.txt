@@ -155,29 +155,30 @@ keep nJet
 
 
 drop FatJet.*
-keep FatJet_pt.*
-keep FatJet_eta
-keep FatJet_phi
-keep FatJet_mass.*
-keep FatJet_msoftdrop
-#keep FatJet_genJetAK8Idx
-keep FatJet_hadronFlavour
-#keep FatJet_nBHadrons
-#keep FatJet_btagDDBvLV2
-#keep FatJet_btagDeepB
-#keep FatJet_btagHbb
-#keep FatJet_deepTag_ZvsQCD
-keep FatJet_particleNet_XbbVsQCD
-keep FatJet_particleNet_QCD
-keep FatJet_particleNet_massCorr
-keep FatJet_particleNetLegacy_Xbb
-keep FatJet_particleNetLegacy_QCD
-keep FatJet_particleNetLegacy_mass
-keep FatJet_particleNetWithMass_HbbvsQCD
-keep FatJet_particleNetWithMass_ZvsQCD
-keep FatJet_particleNetWithMass_QCD
-# n-subjettiness (jet substructure variables) :
-keep FatJet_tau.*
+#keep FatJet_pt.*
+#keep FatJet_eta
+#keep FatJet_phi
+#keep FatJet_mass.*
+#keep FatJet_msoftdrop
+##keep FatJet_genJetAK8Idx
+#keep FatJet_hadronFlavour
+##keep FatJet_nBHadrons
+##keep FatJet_btagDDBvLV2
+##keep FatJet_btagDeepB
+##keep FatJet_btagHbb
+##keep FatJet_deepTag_ZvsQCD
+#keep FatJet_particleNet_XbbVsQCD
+#keep FatJet_particleNet_QCD
+#keep FatJet_particleNet_massCorr
+#keep FatJet_particleNetLegacy_Xbb
+#keep FatJet_particleNetLegacy_QCD
+#keep FatJet_particleNetLegacy_mass
+#keep FatJet_particleNetWithMass_HbbvsQCD
+#keep FatJet_particleNetWithMass_ZvsQCD
+#keep FatJet_particleNetWithMass_QCD
+## n-subjettiness (jet substructure variables) :
+#keep FatJet_tau.*
+keep nFatJet
 
 
 drop MET_fiducial.*

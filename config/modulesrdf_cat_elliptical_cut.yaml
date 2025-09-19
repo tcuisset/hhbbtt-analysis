@@ -73,14 +73,14 @@ zzvar:
 #         index: bjet2_JetIdx
 #         input_prefix: Jet
 #         output_prefix: bjet2
-fatjetvar:
-    name: HHJetsVarRDF
-    path: Tools.Tools.HHJets
-    parameters:
-        year: self.config.year
-        isMC: self.dataset.process.isMC
-        variables_withSyst: []
-        variables_withoutSyst: [particleNetLegacy_Xbb, particleNetLegacy_QCD, msoftdrop] # , tau1, tau2, pnet massCorr not available
-        index: fatjet_JetIdx
-        input_prefix: FatJet
-        output_prefix: fatjet
+# fatjetvar:
+#     name: HHJetsVarRDF
+#     path: Tools.Tools.HHJets
+#     parameters:
+#         year: self.config.year
+#         isMC: self.dataset.process.isMC
+#         variables_withSyst: []
+#         variables_withoutSyst: [particleNetLegacy_Xbb, particleNetLegacy_QCD, msoftdrop] # , tau1, tau2, pnet massCorr not available
+#         index: fatjet_JetIdx
+#         input_prefix: FatJet
+#         output_prefix: fatjet

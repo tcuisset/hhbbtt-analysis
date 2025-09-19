@@ -3,9 +3,13 @@
 
 drop .*
 
+# keep variables defining categories and regions (esp. signal region A)
 keep pairType
 keep isBoostedTau
 keep jetCategory
+keep isOS
+keep dau(1|2)_rawIdDeepTauVSjet
+keep dau(1|2)_idDeepTau2017v2p1VSjet
 
 keep (Z|H|X)bb_mass.*
 keep (Z|H|X)tt_.*mass.*
