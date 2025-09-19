@@ -528,8 +528,9 @@ class BaseConfig(cmt_config):
 
         # TODO see if there is SFs applying here and if we need to use {{ ... }} syntax to have migrating events
         self.boosted_bb_tagging_wp = self.particleNetMD_legacy.low
-        reqs.boosted_pnet = f"(FatJet_particleNetLegacy_Xbb.at(fatjet_JetIdx)/(FatJet_particleNetLegacy_Xbb.at(fatjet_JetIdx)+FatJet_particleNetLegacy_QCD.at(fatjet_JetIdx)) >= {self.boosted_bb_tagging_wp})"
-        #reqs.boosted_pnet = f"(fatjet_particleNetLegacy_Xbb/(fatjet_particleNetLegacy_Xbb+fatjet_particleNetLegacy_QCD) >= {self.boosted_bb_tagging_wp})"
+        # non flat ntuples : 
+        # reqs.boosted_pnet = f"(FatJet_particleNetLegacy_Xbb.at(fatjet_JetIdx)/(FatJet_particleNetLegacy_Xbb.at(fatjet_JetIdx)+FatJet_particleNetLegacy_QCD.at(fatjet_JetIdx)) >= {self.boosted_bb_tagging_wp})"
+        reqs.boosted_pnet = f"(fatjet_particleNetLegacy_Xbb/(fatjet_particleNetLegacy_Xbb+fatjet_particleNetLegacy_QCD) >= {self.boosted_bb_tagging_wp})"
         return reqs
     
     def get_categories_requirements(self):
@@ -675,6 +676,8 @@ class BaseConfig(cmt_config):
             Category("baseline_ultraskim", "baseline", selection="pairType >= 0 && pairType <= 2 && ((bjet1_JetIdx>=0&&bjet2_JetIdx)||(fatjet_JetIdx>=0))"), # same as baseline
 
             Category("baseline_resolved_nobtag", "Baseline HPS no b-tag", # category for measurement of b-tag normalization factors 
+                force_systematics=["jec_1", "jec_2", "jec_3", "jec_4", "jec_5", "jec_6", 
+                                "jec_7", "jec_8", "jec_9", "jec_10", "jec_11"],
                 pre_selection=f"(bjet1_JetIdx>=0 && bjet2_JetIdx>=0 && ({self.get_categories_requirements()['HPSTau']}))",
                 selection=f"(bjet1_JetIdx>=0 && bjet2_JetIdx>=0 && ({self.get_categories_requirements()['HPSTau']}))"), # no selection on fatjet as that is nested in res2b, probably this is the best region, but no single choice
             
@@ -1285,7 +1288,7 @@ class BaseConfig(cmt_config):
                 central="jer", systematics=self.jme_systs + self.btag_systs_nojec), # techincally btag does not depend on JER but the branch in JER varied ntuples is called btagweightReshape_smeared_up/down ....
             Feature("bTagweightReshapeExtrapFactor", "bTagweightReshapeExtrapFactor", binning=(30, 0.5, 1.5),
                 x_title=Label("b-tag extrapolation factor for reshaping weight"), tags=["weights"], noData=True,
-                ), # systematics=self.btag_systs_nojec
+                central="jer", systematics=self.jme_systs), # systematics=self.btag_systs_nojec
             Feature("bTagweightReshapeCorr", "{{bTagweightReshape}}*{{bTagweightReshapeExtrapFactor}}", binning=(30, 0, 2),
                 x_title=Label("b-tag reshaping weight (with r-factor)"), tags=["weights"], noData=True,
                 systematics=self.jec_systs + self.btag_systs_nojec),
