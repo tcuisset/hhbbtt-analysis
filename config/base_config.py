@@ -86,15 +86,18 @@ def get_common_processes():
         Process("ewk_wminus", Label("EWK W^{-}"), color=(255, 230, 0), parent_process="ewk"),
         Process("ewk", Label("EWK"), color=(255, 230, 0), parent_process="others", llr_name="EWK"),
 
+        Process("wjets_ewk", Label("W+jets, EWK Z"), color=(244, 44, 4)),
+
         # TT
         Process("tt_dl", Label("t#bar{t} DL"), color=(40, 194, 255), parent_process="tt"),
         Process("tt_sl", Label("t#bar{t} SL"), color=(40, 194, 255), parent_process="tt"),
         Process("tt_fh", Label("t#bar{t} FH"), color=(40, 194, 255), parent_process="tt"),
         Process("tt", Label("t#bar{t}"), color=(40, 194, 255), parent_process="all_background", llr_name="TT", fatjet_bb_type="TTlike", btag_extrap_type="tt"),
-        # TW
-        Process("tw", Label("t+W"), color=(255, 230, 0), parent_process="others", llr_name="TW", fatjet_bb_type="TTlike"),
-        # singleT
-        Process("singlet", Label("st"), color=(255, 230, 0), parent_process="others", llr_name="singleT", fatjet_bb_type="TTlike"),
+        
+        # single-top, top+W 
+        Process("tw", Label("t+W"), color=(255, 100, 0), parent_process="tx", llr_name="TW", fatjet_bb_type="TTlike"), # actually quite significant in some categories
+        Process("singlet", Label("st"), color=(255, 255, 0), parent_process="tx", llr_name="singleT", fatjet_bb_type="TTlike"), # pretty negligible
+        Process("tx", Label("t+X"), color=(255, 230, 0), parent_process="others", llr_name="TX"),
 
         # VV
         Process("zz", Label("ZZ"), color=(20, 60, 255), parent_process="vv"),
@@ -108,6 +111,10 @@ def get_common_processes():
         Process("wwz", Label("WWZ"), color=(20, 60, 255), parent_process="vvv"), 
         Process("vvv", Label("VVV"), color=(20, 60, 255), parent_process="vv_v", llr_name="VVV"),
         Process("vv_v", Label("VV(V)"), color=(20, 60, 255), parent_process="all_background", fatjet_bb_type="DYlike", llr_name="VV_V"), # will apply DY PNet SFs except where there is a Z->bb at gen level
+        # Process("vv_v_noParent", Label("VV(V)"), color=(20, 60, 255), fatjet_bb_type="DYlike", llr_name="VV_V"), # just for process_group_name
+
+        Process("VH", Label("VH"), color=(20, 60, 255), fatjet_bb_type="DYlike"), # FeatureHistogram only. 
+        Process("VV_VVV_VH", Label("VV(V), VH"), color=(20, 60, 255), fatjet_bb_type="DYlike"), # FeatureHistogram only. Used in boosted categories
 
         # TTX
         Process("ttw", Label("TTW"), color=(4, 240, 106), parent_process="ttx"),
@@ -118,6 +125,9 @@ def get_common_processes():
         Process("ttzh", Label("TTZH"), color=(4, 240, 106), parent_process="ttx"),
         Process("ttzz", Label("TTZZ"), color=(4, 240, 106), parent_process="ttx"),
         Process("ttx", Label("TTX"), color=(4, 240, 106), parent_process="all_background", llr_name="TTX", fatjet_bb_type="TTlike"),
+
+        Process("ttX", Label("tt+X"), color=(4, 240, 106)), # FeatureHistogram only. For boosted categories
+        Process("t_tW_ttX", Label("t, tW, ttX"), color=(4, 240, 106), fatjet_bb_type="TTlike"), # FeatureHistogram only. For boosted categories
         
         # zh_hbb_zqq : is defined in ZZ and ZH configs
         Process("ggZH", Label("ggZH"), color=(130, 39, 197), parent_process="higgs"),
@@ -137,7 +147,7 @@ def get_common_processes():
         Process("ggf_sm", Label("HH_{ggF}"), color=(130, 39, 197), isSignal=False, parent_process="higgs", llr_name="ggHH_kl_1_kt_1_hbbhtt", fatjet_bb_type="HHlike"),
         Process("higgs", Label("Higgs"), color=(130, 39, 197), parent_process="all_background", llr_name="Higgs"),
 
-        Process("others", Label("Others"), color=(255, 230, 0),
+        Process("others", Label("Others"), color=(255, 200, 30),
             parent_process="all_background", llr_name="Others", btag_extrap_type="others"),
         
         Process("tt_ht", Label("t#bar{t} HT-binned"), color=(40, 194, 255)), # no parent process to not include in general plots
