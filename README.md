@@ -559,6 +559,25 @@ Cuts :
 
 There is also a MVA but it seems it is never used.
 
+
+### Theory uncertainties (PDF-renorm. scale)
+#### Drell-Yan + 2jets
+Madgraph MC is DY->ll+2jets at NLO (so there can be 3 jets in final state, but then it would essentially be ll+3jets at ~LO).
+
+[Les Houches proceedings](https://arxiv.org/pdf/2504.06689) present the status of theory Z+jets computations. Summary:
+ - Z+2jets at NLO QCD (Campbell, Ellis): [hep-ph/0202176](http://arxiv.org/abs/hep-ph/0202176) for Tevatron, and its follow-up LHC : [hep-ph/0308195](http://arxiv.org/abs/hep-ph/0308195)
+ - NLO EW corrections to Z+2jets (A. Denner, L. Hofer, A. Scharf, and S. Uccirati) [1411.0916](https://arxiv.org/abs/1411.0916) and also [2204.07652](http://arxiv.org/abs/2204.07652)
+ - Z electroweak production (ie VBF) [hep-ph/0310156](https://arxiv.org/pdf/hep-ph/0310156)
+ - Z+bb at NLO QCD : Cordeiro, Reina, Wackeroth [0906.1923](http://arxiv.org/abs/0906.1923). The older Campbell-Ellis paper also contains Z+bb results.
+ - Z+bb at NNLO QCD (https://arxiv.org/pdf/2404.08598)
+
+Matching/merging : 
+ - POWHEG has Wbb production (but no Z+bb it seems)
+ - amcat@NLO Z+bb (https://arxiv.org/pdf/1106.6019)
+
+ - SMP-20-015 : CMS Z+b/bb analysis (full Run2)
+
+
 ## DNNs
 ### HHbtag
 [Computing purity : notebook](https://github.com/elenavernazza/hhbbtt-analysis/blob/main/nicePlots/HHBTag/HHBTag_Purity.ipynb)
