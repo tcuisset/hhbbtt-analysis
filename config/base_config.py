@@ -1639,7 +1639,7 @@ class BaseConfig(cmt_config):
 
     def get_qcd_regions(self, region, category, wp="", shape_region=None, # shape_region="os_inviso", sym=True
             signal_region_wp="os_iso", sym=None):
-        """ Returns the Region objects to be used for QCD estimation.
+        """ Returns the Region objects to be used for QCD estimation, as well as a config dict
         Parameters : 
          - region : signal region (ex : etau_os_iso), should be a Region object
          - category : the category we are in
@@ -1647,12 +1647,13 @@ class BaseConfig(cmt_config):
          - shape_region: suffix of region name to take the shape from (ex : os_inviso, ss_iso). Is sym=True then this can only be os_inviso. If None automatic depending on category/region
          - signal_region_wp : 
          - sym : if True, the shape is taken from the average of shape_region (ie os_inviso) and ss_iso regions. If False it is taken from shape_region. If None automatic depending on category/region
-        Returns : dict
+        Returns : tuple of : 1) dict
              - ss_inviso: region
              - os_inviso : region
              - ss_iso : region
              - shape (if sym=False) : shape region 
              - shape1 & shape2 (if sym=True) : the two shape regions
+         2) dict of config 
         """
         # the region must be set and tagged os_iso
         if not region:
@@ -1678,7 +1679,10 @@ class BaseConfig(cmt_config):
                     sym = False
             else:
                 sym = False # could try to set to True
-                shape_region = "ss_iso" # kind of arbitrary
+                if ("ZttHbb" in self.name or "ZbbHtt" in self.name) and "resolved" in category.name:
+                    shape_region = "os_inviso"
+                else:
+                    shape_region = "ss_iso" # kind of arbitrary. SS-ISO has much lower stats than OS-invIso in tautau though
             print(f"QCD estimation in {category.name} - region {region.name}. Shape from {shape_region} (sym={sym})")
 
         if wp != "":
@@ -1704,7 +1708,90 @@ class BaseConfig(cmt_config):
             else:
                 qcd_regions["shape"] = self.regions.get(
                     prefix + "ss_" + signal_region_wp[len("os_"):])
-        return DotDict(qcd_regions)
+        qcd_config_dict = {}
+        if "boostedTau" in category.name:
+            """
+            ---------------------- CATEGORY boosted_bb_boostedTau REGION mutau -----------
+            ['2017'] : OS/SS=0.615+/-0.340   Iso/InvIso=0.12+/-0.10
+            ['2016', '2016_HIPM'] : OS/SS=0.918+/-0.700   Iso/InvIso=-0.00+/-0.13
+            ['2018'] : OS/SS=0.476+/-0.431   Iso/InvIso=0.22+/-0.15
+            ['2018', '2017', '2016', '2016_HIPM'] : OS/SS=0.634+/-0.258   Iso/InvIso=0.13+/-0.07
+            ---------------------- CATEGORY boosted_bb_boostedTau REGION etau -----------
+            ['2017'] : OS/SS=4.459+/-7.040   Iso/InvIso=1.5+/-2.4
+            ['2016', '2016_HIPM'] : OS/SS=-0.283+/-2.167   Iso/InvIso=-0.1+/-0.6
+            ['2018'] : OS/SS=1.291+/-0.847   Iso/InvIso=-0.02+/-0.12
+            ['2018', '2017', '2016', '2016_HIPM'] : OS/SS=2.428+/-1.942   Iso/InvIso=0.4+/-0.4
+            ---------------------- CATEGORY boosted_bb_boostedTau REGION tautau -----------
+            ['2017'] : OS/SS=0.955+/-0.154   Iso/InvIso=0.13+/-0.04
+            ['2016', '2016_HIPM'] : OS/SS=1.280+/-0.240   Iso/InvIso=0.14+/-0.05
+            ['2018'] : OS/SS=1.007+/-0.128   Iso/InvIso=0.071+/-0.027
+            ['2018', '2017', '2016', '2016_HIPM'] : OS/SS=1.053+/-0.093   Iso/InvIso=0.104+/-0.022
+            """
+            if "mutau" in region.name:
+                assert shape_region == "os_inviso", qcd_regions
+                # mutau is special : transfer factor is Iso/InvIso
+                # use full Run2 factor
+                qcd_config_dict["transfer_factor"] = 0.13
+                qcd_config_dict["transfer_factor_error"] = 0.07
+            elif "etau" in region.name:
+                assert shape_region == "ss_iso", (region.name, shape_region)
+                # OS/SS factor is OS/SS=2.428+/-1.942  computed in ZZ boostedTau category in Full Run 2 merged
+                # (does not really matter because QCD is negligible there anyway)
+                qcd_config_dict["transfer_factor"] = 2.428
+                qcd_config_dict["transfer_factor_error"] = 1.942
+            elif "tautau" in region.name:
+                assert shape_region == "ss_iso"
+                if self.year == 2016:
+                    # in 2016 we merge HIPM and noHIPM for tautau
+                    # OS/SS factor is OS/SS=1.280+/-0.240  computed in ZZ boostedTau category in 2016+2016_HIPM merged
+                    qcd_config_dict["transfer_factor"] = 1.280
+                    qcd_config_dict["transfer_factor_error"] = 0.240
+                elif self.year == 2017: # these are equivalent to the regular method for ZZ, but for ZH we thus use the ZZ transfer factors
+                    qcd_config_dict["transfer_factor"] = 0.955
+                    qcd_config_dict["transfer_factor_error"] = 0.154
+                elif self.year == 2018:
+                    qcd_config_dict["transfer_factor"] = 1.007
+                    qcd_config_dict["transfer_factor_error"] = 0.128
+                else: assert False
+            
+        elif "boosted_bb_HPSTau" in category.name:
+            """
+            ---------------------- CATEGORY boosted_bb_HPSTau REGION mutau -----------
+            ['2017'] : OS/SS=-0.101+/-1.541   Iso/InvIso=-0.7+/-0.9
+            ['2016', '2016_HIPM'] : OS/SS=0.918+/-0.405   Iso/InvIso=0.06+/-0.06
+            ['2018'] : OS/SS=1.012+/-0.309   Iso/InvIso=0.08+/-0.06
+            ['2018', '2017', '2016', '2016_HIPM'] : OS/SS=0.887+/-0.266   Iso/InvIso=0.01+/-0.04
+            ---------------------- CATEGORY boosted_bb_HPSTau REGION etau -----------
+            ['2017'] : OS/SS=1.394+/-2.445   Iso/InvIso=0.08+/-0.34
+            ['2016', '2016_HIPM'] : OS/SS=0.883+/-0.492   Iso/InvIso=0.09+/-0.09
+            ['2018'] : OS/SS=1.137+/-0.648   Iso/InvIso=-0.09+/-0.09
+            ['2018', '2017', '2016', '2016_HIPM'] : OS/SS=1.052+/-0.439   Iso/InvIso=0.01+/-0.06
+            ---------------------- CATEGORY boosted_bb_HPSTau REGION tautau -----------
+            ['2017'] : OS/SS=0.340+/-0.625   Iso/InvIso=0.12+/-0.21
+            ['2016', '2016_HIPM'] : OS/SS=0.148+/-0.641   Iso/InvIso=0.05+/-0.15
+            ['2018'] : OS/SS=0.164+/-0.456   Iso/InvIso=0.06+/-0.13
+            ['2018', '2017', '2016', '2016_HIPM'] : OS/SS=0.216+/-0.329   Iso/InvIso=0.08+/-0.09
+            """
+            assert shape_region == "ss_iso"
+            if "mutau" in region.name:
+                # use full Run2 factor
+                qcd_config_dict["transfer_factor"] = 0.887
+                qcd_config_dict["transfer_factor_error"] = 0.266
+            elif "etau" in region.name:
+                # use full Run2 factor
+                qcd_config_dict["transfer_factor"] = 1.052
+                qcd_config_dict["transfer_factor_error"] = 0.439
+            elif "tautau" in region.name:
+                # given that the OS/SS ratio in resolved catgeories is ~1.3, we put 1 with an uncertainty covering also the values obtained for boosted
+                qcd_config_dict["transfer_factor"] = 1.
+                qcd_config_dict["transfer_factor_error"] = 0.6
+            else: assert False
+            
+        if "transfer_factor" in qcd_config_dict:
+            qcd_config_dict["force_transfer_factor"] = True
+            qcd_config_dict["yield_region"] = shape_region
+        
+        return DotDict(qcd_regions), DotDict(qcd_config_dict)
 
     def get_norm_systematics(self, processes_datasets, category, region):
         """
