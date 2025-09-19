@@ -81,14 +81,25 @@ def get_ZH_common_features(self):
         Feature("ZHKinFit_chi2", "ZHKinFit_chi2", binning=(30, 0, 50),
             x_title=Label("ZH #chi^{2} (Kin. Fit)"), tags=["cat"],
             systematics=self.all_systs),
+
+        
+        ########### Feature for datacards
+        Feature("ZH_svfit_mass_res_forCards", "ZH_svfit_mass", binning=np.concatenate([np.linspace(0., 150, 25, endpoint=False), np.linspace(150, 200, 10, endpoint=False), np.linspace(200, 400, 5, endpoint=False), np.linspace(400, 600, 10, endpoint=False), np.linspace(600, 1000, 25, endpoint=False), np.linspace(1000, 1500, 50, endpoint=False), np.linspace(1500, 2500, 100, endpoint=False), np.linspace(2500, 6500, 250, endpoint=True)]),
+            x_title=Label("ZH_{bb#tau#tau}^{SVFit} mass"),
+            units="GeV", tags=["cards", "mass_cards"],
+            systematics=self.all_systs),
+        Feature("ZHKinFit_mass_res_forCards", "ZHKinFit_mass", binning=np.concatenate([np.linspace(0., 150, 25, endpoint=False), np.linspace(150, 200, 10, endpoint=False), np.linspace(200, 400, 5, endpoint=False), np.linspace(400, 600, 10, endpoint=False), np.linspace(600, 1000, 25, endpoint=False), np.linspace(1000, 1500, 50, endpoint=False), np.linspace(1500, 2500, 100, endpoint=False), np.linspace(2500, 6500, 250, endpoint=True)]),
+            x_title=Label("ZH mass (Kin. Fit)"),
+            units="GeV", tags=["cards", "mass_cards"],
+            systematics=self.all_systs),
         
         *[Feature(f"dnn_ZHbbtt_{nbins}b", "dnn_ZHbbtt_kl_1", binning=(nbins, 0, 1+sys.float_info.epsilon),
                 x_title=Label("DNN ZZ"), tags=["dnn", "blind", "dnn_nonres"]+(["dnn_limited"] if nbins in [10, 100] else []), no_save_bin_yields=True,
-                systematics=self.all_systs)
+                systematics=self.all_systs, dnn_clamp_values=True)
             for nbins in [10, 30, 100, 500]],
         *[Feature(f"dnn_ZHbbtt_{nbins}bv", "dnn_ZHbbtt_kl_1", binning=np.concatenate([np.linspace(0., 0.5, int(nbins/10), endpoint=False), np.linspace(0.5, 0.8, int(1./10.*nbins), endpoint=False), np.linspace(0.8, 0.9, int(2/10*nbins), endpoint=False), np.linspace(0.9, 0.97, int(3/10*nbins), endpoint=False), np.linspace(0.97, 1.+sys.float_info.epsilon, int(3/10*nbins)+1, endpoint=True)]),
-                x_title=Label("DNN ZH"), tags=["dnn", "blind", "dnn_nonres", f"dnn_nonres_{nbins}bv"], no_save_bin_yields=True,
-                systematics=self.all_systs)
+                x_title=Label("DNN ZH"), tags=["dnn", "blind", "dnn_nonres", f"dnn_nonres_{nbins}bv", "cards"], no_save_bin_yields=True,
+                systematics=self.all_systs, dnn_clamp_values=True)
             for nbins in [500]], # variable-binning non-res DNN (for boostedTaus category)
         
         # *[Feature(f"dnn_ZHbbtt_kl_1_{mass}", f"dnn_ZHbbtt_kl_1_{mass}", binning=(10, 0, 1+sys.float_info.epsilon),
@@ -98,7 +109,7 @@ def get_ZH_common_features(self):
 
         *[Feature(f"dnn_ZHbbtt_{nbins}b_M{mass}", f"dnn_ZHbbtt_kl_1_{mass}", binning=(nbins, 0, 1+sys.float_info.epsilon), tags=["dnn_extra", "dnn_res", "blind", f"dnn_res_M{mass}", f"dnn_res_{nbins}b"] + (["dnn_limited"] if mass in reduced_resonant_masses_ZH else []),
                 x_title=Label(f"PNN ZH {mass} GeV" if mass < 1000 else f"PNN ZH {mass/1000:g} TeV"), no_save_bin_yields=True,
-                systematics=self.all_systs)
+                systematics=self.all_systs, resonant_mass=mass, dnn_clamp_values=True, mass=mass)
             for mass in resonant_masses_ZH for nbins in [100]],
 
         *[Feature(f"dnn_ZHbbtt_{nbins}bv_M{mass}", f"dnn_ZHbbtt_kl_1_{mass}", # variable binning version for auto-rebin algorithm
@@ -106,8 +117,8 @@ def get_ZH_common_features(self):
                 # [  50  50   100  150  150 ]
                 # in case high DNN score gets rounded to 1 we want to include it, thus the highest bin includes 1. Also add one bin to the last interval as we need nbins+1 edges
                 binning=np.concatenate([np.linspace(0., 0.5, int(nbins/10), endpoint=False), np.linspace(0.5, 0.8, int(1./10.*nbins), endpoint=False), np.linspace(0.8, 0.9, int(2/10*nbins), endpoint=False), np.linspace(0.9, 0.97, int(3/10*nbins), endpoint=False), np.linspace(0.97, 1.+sys.float_info.epsilon, int(3/10*nbins)+1, endpoint=True)]),
-                x_title=Label(f"PNN ZH {mass} GeV" if mass < 1000 else f"PNN ZH {mass/1000:g} TeV"),  tags=["dnn", "dnn_res", "blind", f"dnn_res_M{mass}", f"dnn_res_{nbins}bv"] + (["dnn_limited"] if mass in reduced_resonant_masses_ZH else []),
-                systematics=self.all_systs, no_save_bin_yields=True)
+                x_title=Label(f"PNN ZH {mass} GeV" if mass < 1000 else f"PNN ZH {mass/1000:g} TeV"),  tags=["dnn", "dnn_res", "blind", f"dnn_res_M{mass}", f"dnn_res_{nbins}bv", "cards"] + (["dnn_limited"] if mass in reduced_resonant_masses_ZH else []),
+                systematics=self.all_systs, no_save_bin_yields=True, resonant_mass=mass, dnn_clamp_values=True, mass=mass)
             for mass in resonant_masses_ZH for nbins in [500]],
     ])
 

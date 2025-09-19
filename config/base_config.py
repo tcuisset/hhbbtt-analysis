@@ -1611,6 +1611,22 @@ class BaseConfig(cmt_config):
         ]
         return ObjectCollection(systematics)
 
+    #@override
+    def get_object_expression(self, feature, isMC=False,
+            syst_name="central", systematic_direction=""):
+        """
+        Returns a feature or category's expression including the systematic considered
+        Overrides the central NBA for some adjustments
+        """
+        base_result = super().get_object_expression(feature, isMC=isMC, syst_name=syst_name, systematic_direction=systematic_direction)
+        if isinstance(feature, Feature) and feature.get_aux("dnn_clamp_values", False):
+            # clamping DNN values, as sometimes approximations inside DNN can lead to value slightly outside range
+            # for ex DNN value being -1e-8 (might be due to approximation in sigmoid function ?)
+            # NB : std::clamp is defined in <algorithm>
+            # print("Clamping DNN value in feature definition")
+            return f"std::clamp({base_result}, 0., 1.)"
+        return base_result
+
     # other methods
 
     def get_channel_from_region(self, region):
