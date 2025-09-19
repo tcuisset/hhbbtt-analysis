@@ -45,7 +45,7 @@ def get_common_datasets_v12(self):
             setGenWeightToOne=True,
             categorization_merging={'': 1},
             prefix="eos.grif.fr//",
-            tags=["ul", "nanoV10", "bul"]),
+            tags=["ul", "nanoV10", "bul", "badWjets"]),
         Dataset("wjets_ht1", 
             folder=p + "WJetsToLNu_HT-70To100", # WARNING : wjets_ht1 used to be from the inclusive dataset with selection 0<=HT<=100, now it's a HT binned 70<HT<100
             process=self.processes.get("wjets_ht1"),

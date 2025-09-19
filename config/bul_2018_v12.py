@@ -41,24 +41,24 @@ def get_common_datasets_v12(self):
         # W
         Dataset("wjets_ht0", # use WJets inclusive (wjets_MLM_aux) for normalization
             folder=p + "WJetsToLNu",
-            process=self.processes.get("wjets_ht1"),
+            process=self.processes.get("wjets_ht1"), # avg weight ~46
             selection="LHE_HT < 70", # warning selection is not used for PreCounter
             # We use the WJets inclusive cross-section to renormalize
             xs=self.cross_section_dict["wjets_MLM"],
             setGenWeightToOne=True,
             categorization_merging={'': 1},
             prefix="eos.grif.fr//",
-            tags=["ul", "nanoV10", "bul"]),
+            tags=["ul", "nanoV10", "bul", "badWjets"]),
         Dataset("wjets_ht1", 
             folder=p + "WJetsToLNu_HT-70To100", # WARNING : wjets_ht1 used to be from the inclusive dataset with selection 0<=HT<=100, now it's a HT binned 70<HT<100
-            process=self.processes.get("wjets_ht1"),
+            process=self.processes.get("wjets_ht1"), # 66M evts, lumi*xs=59741 * (1283.0 * 61526.7 / 53870) / 66e6
             xs=self.cross_section_dict["wjets_ht1"],
             setGenWeightToOne=True,
             categorization_merging={'': 1},
             prefix="eos.grif.fr//",
             tags=["ul", "nanoV10", "bul", "limitedBoostedTau"]),
         Dataset("wjets_ht2",
-            folder=p + "WJetsToLNu_HT-100To200",
+            folder=p + "WJetsToLNu_HT-100To200", # 51M evts, lumi*xs = 59741* (1244.0 * 61526.7 / 53870) / 51e6 -> avg weight =1.6
             process=self.processes.get("wjets_ht2"),
             xs=self.cross_section_dict["wjets_ht2"],
             setGenWeightToOne=True,

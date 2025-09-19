@@ -45,7 +45,7 @@ def get_common_datasets_v12(self):
             setGenWeightToOne=True,
             categorization_merging={'': 1},
             prefix="eos.grif.fr//",
-            tags=["ul", "nanoV10", "bul"]),
+            tags=["ul", "nanoV10", "bul", "badWjets"]),
         Dataset("wjets_ht1", 
             folder=p + "WJetsToLNu_HT-70To100", # WARNING : wjets_ht1 used to be from the inclusive dataset with selection 0<=HT<=100, now it's a HT binned 70<HT<100
             process=self.processes.get("wjets_ht1"),
@@ -322,7 +322,7 @@ def get_common_datasets_v12(self):
             categorization_merging={'baseline_resolved_nobtag':5, 'boosted_bb_boostedTau': 10, 'boosted_bb_HPSTau': 15, 'resolved_1b_HPSTau': 62, 'resolved_2b_HPSTau': 36, 'base': 155, 'EC90_CR': 155, "_sr":130, "DNNtraining":100, "crossTrigger_debug":130, 'boostedTau_CR': 10},
             categorization_tasks_per_job=5,
             categorization_batching={"": 10},
-            preplot_htcondor_workflow_params={"resolved_1b_HPSTau":{"request_cpus":8}, "resolved_2b_HPSTau":{"request_cpus":8}},
+            preplot_htcondor_workflow_params={"resolved_1b_HPSTau":{"request_cpus":8}, "resolved_2b_HPSTau":{"request_cpus":8}, "baseline_resolved_nobtag":{"request_cpus":8}},
             prefix="eos.grif.fr//",
             tags=["ul", "nanoV10", "bul", "limited", "limitedBoostedTau"]),
         Dataset("tt_fh",
