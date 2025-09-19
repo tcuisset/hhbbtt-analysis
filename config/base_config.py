@@ -1494,6 +1494,7 @@ class BaseConfig(cmt_config):
             Systematic("tes", "_corr", label="TES", datacard_label=f"CMS_scale_t_{self.year}", module_syst_type=["tau_syst", "met_syst"], affected_categories=cats_lepton_systs),
 
             # JER (jet energy resolution, smearing of jet energy applied on MC only). NOT PROPAGATED TO MET (not recommended by default by JME, but could be tried)
+            # recommended to be uncorrelated across years of run2 https://twiki.cern.ch/twiki/bin/view/CMS/JetResolution#Run2_JER_uncertainty_correlation (unclear about 2016 splitting)
             Systematic("jer", "_smeared", label="JES", datacard_label=f"CMS_res_j_{self.year_period}", module_syst_type=["jet_syst"], affected_categories=cats_jet_systs), # systematic variation of smearing
             ## JEC (jet energy corrections). Propagated to MET as . Includes JER nominal
             # Split 11-ways
@@ -1503,11 +1504,11 @@ class BaseConfig(cmt_config):
             Systematic("jec_4", "_smeared_BBEC1", label="BBEC1", datacard_label="CMS_scale_j_BBEC1", module_syst_type=["jet_syst", "met_syst"], affected_categories=cats_jet_systs), 
             Systematic("jec_5", "_smeared_EC2", label="EC2", datacard_label="CMS_scale_j_EC2", module_syst_type=["jet_syst", "met_syst"], affected_categories=cats_jet_systs), 
             Systematic("jec_6", "_smeared_Absolute", label="Absolute", datacard_label="CMS_scale_j_Absolute", module_syst_type=["jet_syst", "met_syst"], affected_categories=cats_jet_systs), 
-            Systematic("jec_7", f"_smeared_BBEC1_{self.year}", datacard_label=f"CMS_scale_j_BBEC1_{self.year_period}", label=f"BBEC1_{self.year}", module_syst_type=["jet_syst", "met_syst"], affected_categories=cats_jet_systs), 
-            Systematic("jec_8", f"_smeared_EC2_{self.year}", datacard_label=f"CMS_scale_j_EC2_{self.year_period}", label=f"EC2_{self.year}", module_syst_type=["jet_syst", "met_syst"], affected_categories=cats_jet_systs), 
-            Systematic("jec_9", f"_smeared_Absolute_{self.year}", datacard_label=f"CMS_scale_j_Absolute_{self.year_period}", label=f"Absolute_{self.year}", module_syst_type=["jet_syst", "met_syst"], affected_categories=cats_jet_systs), 
-            Systematic("jec_10", f"_smeared_HF_{self.year}", datacard_label=f"CMS_scale_j_HF_{self.year_period}", label=f"HF_{self.year}", module_syst_type=["jet_syst", "met_syst"], affected_categories=cats_jet_systs), 
-            Systematic("jec_11", f"_smeared_RelativeSample_{self.year}", datacard_label=f"CMS_scale_j_RelativeSample_{self.year_period}", label=f"RelativeSample_{self.year}", module_syst_type=["jet_syst", "met_syst"], affected_categories=cats_jet_systs), 
+            Systematic("jec_7", f"_smeared_BBEC1_{self.year}", datacard_label=f"CMS_scale_j_BBEC1_{self.year}", label=f"BBEC1_{self.year}", module_syst_type=["jet_syst", "met_syst"], affected_categories=cats_jet_systs), 
+            Systematic("jec_8", f"_smeared_EC2_{self.year}", datacard_label=f"CMS_scale_j_EC2_{self.year}", label=f"EC2_{self.year}", module_syst_type=["jet_syst", "met_syst"], affected_categories=cats_jet_systs), 
+            Systematic("jec_9", f"_smeared_Absolute_{self.year}", datacard_label=f"CMS_scale_j_Absolute_{self.year}", label=f"Absolute_{self.year}", module_syst_type=["jet_syst", "met_syst"], affected_categories=cats_jet_systs), 
+            Systematic("jec_10", f"_smeared_HF_{self.year}", datacard_label=f"CMS_scale_j_HF_{self.year}", label=f"HF_{self.year}", module_syst_type=["jet_syst", "met_syst"], affected_categories=cats_jet_systs), 
+            Systematic("jec_11", f"_smeared_RelativeSample_{self.year}", datacard_label=f"CMS_scale_j_RelativeSample_{self.year}", label=f"RelativeSample_{self.year}", module_syst_type=["jet_syst", "met_syst"], affected_categories=cats_jet_systs), 
             # unsplit (to be used instead of the 11-ways)
             Systematic("jec", "_Total", datacard_label=f"CMS_scale_j_{self.year_period}", module_syst_type=["jet_syst", "met_syst"], affected_categories=cats_jet_systs), 
 
@@ -1539,37 +1540,37 @@ class BaseConfig(cmt_config):
 
             # Electrons (see https://twiki.cern.ch/twiki/bin/view/CMS/EgammaRunIIRecommendations#Recommendations_on_Combining_Sys for correlation instructions)
             # note : no leading underscore in up/down, due to framework bug (basically if central="" then no underscore in up/down)
-            Systematic("ele_scale", "_scale", datacard_label=f"CMS_scale_e_{self.year_period}", module_syst_type=["electron_syst", "met_syst"], affected_categories=cats_lepton_systs),
+            Systematic("ele_scale", "_scale", datacard_label=f"CMS_scale_e_{self.year}", module_syst_type=["electron_syst", "met_syst"], affected_categories=cats_lepton_systs),
             Systematic("ele_resolution", "_smear", datacard_label=f"CMS_res_e", module_syst_type=["electron_syst", "met_syst"], affected_categories=cats_lepton_systs),
 
             Systematic("prefiring_central", "_Nom"),
-            Systematic("prefiring", "", up="_Up", down="_Dn", datacard_label=f"CMS_l1_ecal_prefiring_{self.year_period}"),
+            Systematic("prefiring", "", up="_Up", down="_Dn", datacard_label=f"CMS_l1_ecal_prefiring_{self.year}"),
 
             # event weights systematics, from idAndIsoAndFakeSF
             # DeepTauVSJet pt binned
             Systematic("deepTau_stat_highpT_bin1", "_tau_vsjet_pt_stat_highpT_bin1", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_pt_stat_highpT_bin1_{self.year_period}"),
             Systematic("deepTau_stat_highpT_bin2", "_tau_vsjet_pt_stat_highpT_bin1", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_pt_stat_highpT_bin2_{self.year_period}"),
-            Systematic("deepTau_syst_highpT", "_tau_vsjet_pt_syst_highpT", datacard_label=f"CMS_eff_t_high_pt"),
-            Systematic("deepTau_syst_highpT_extrap", "_tau_vsjet_pt_syst_highpT_extrap", datacard_label=f"CMS_eff_t_high_pt_extrap"),
+            Systematic("deepTau_syst_highpT", "_tau_vsjet_pt_syst_highpT", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_pt_syst_highpT"),
+            Systematic("deepTau_syst_highpT_extrap", "_tau_vsjet_pt_syst_highpT_extrap", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_pt_syst_highpT_extrap"),
             # DeepTauVSJet dm-binned
-            Systematic("deepTau_stat1_dm0", "_tau_vsjet_dm_stat1_dm0", datacard_label=f"CMS_eff_t_stat1_DM0_{self.year_period}"),
-            Systematic("deepTau_stat2_dm0", "_tau_vsjet_dm_stat2_dm0", datacard_label=f"CMS_eff_t_stat2_DM0_{self.year_period}"),
-            Systematic("deepTau_stat1_dm1", "_tau_vsjet_dm_stat1_dm1", datacard_label=f"CMS_eff_t_stat1_DM1_{self.year_period}"),
-            Systematic("deepTau_stat2_dm1", "_tau_vsjet_dm_stat2_dm1", datacard_label=f"CMS_eff_t_stat2_DM1_{self.year_period}"),
-            Systematic("deepTau_stat1_dm10", "_tau_vsjet_dm_stat1_dm10", datacard_label=f"CMS_eff_t_stat1_DM10_{self.year_period}"),
-            Systematic("deepTau_stat2_dm10", "_tau_vsjet_dm_stat2_dm10", datacard_label=f"CMS_eff_t_stat2_DM10_{self.year_period}"),
-            Systematic("deepTau_stat1_dm11", "_tau_vsjet_dm_stat1_dm11", datacard_label=f"CMS_eff_t_stat1_DM11_{self.year_period}"),
-            Systematic("deepTau_stat2_dm11", "_tau_vsjet_dm_stat2_dm11", datacard_label=f"CMS_eff_t_stat2_DM11_{self.year_period}"),
-            Systematic("deepTau_syst_alleras", "_tau_vsjet_dm_syst_alleras", datacard_label=f"CMS_eff_t_syst"),
+            Systematic("deepTau_stat1_dm0", "_tau_vsjet_dm_stat1_dm0", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat1_DM0_{self.year_period}"),
+            Systematic("deepTau_stat2_dm0", "_tau_vsjet_dm_stat2_dm0", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat2_DM0_{self.year_period}"),
+            Systematic("deepTau_stat1_dm1", "_tau_vsjet_dm_stat1_dm1", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat1_DM1_{self.year_period}"),
+            Systematic("deepTau_stat2_dm1", "_tau_vsjet_dm_stat2_dm1", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat2_DM1_{self.year_period}"),
+            Systematic("deepTau_stat1_dm10", "_tau_vsjet_dm_stat1_dm10", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat1_DM10_{self.year_period}"),
+            Systematic("deepTau_stat2_dm10", "_tau_vsjet_dm_stat2_dm10", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat2_DM10_{self.year_period}"),
+            Systematic("deepTau_stat1_dm11", "_tau_vsjet_dm_stat1_dm11", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat1_DM11_{self.year_period}"),
+            Systematic("deepTau_stat2_dm11", "_tau_vsjet_dm_stat2_dm11", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat2_DM11_{self.year_period}"),
+            Systematic("deepTau_syst_alleras", "_tau_vsjet_dm_syst_alleras", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_pt_syst_alleras"),
             Systematic(f"deepTau_syst_era", f"_tau_vsjet_dm_syst_{self.year}{('_'+ self.runPeriod if self.runPeriod else '')}", datacard_label=f"CMS_eff_t_{self.year_period}"),
-            Systematic("deepTau_syst_dm0", f"_tau_vsjet_dm_syst_{self.year}{('_'+ self.runPeriod if self.runPeriod else '')}_dm0", datacard_label=f"CMS_eff_t_syst_DM0_{self.year_period}"),
-            Systematic("deepTau_syst_dm1", f"_tau_vsjet_dm_syst_{self.year}{('_'+ self.runPeriod if self.runPeriod else '')}_dm1", datacard_label=f"CMS_eff_t_syst_DM1_{self.year_period}"),
-            Systematic("deepTau_syst_dm10", f"_tau_vsjet_dm_syst_{self.year}{('_'+ self.runPeriod if self.runPeriod else '')}_dm10", datacard_label=f"CMS_eff_t_syst_DM10_{self.year_period}"),
-            Systematic("deepTau_syst_dm11", f"_tau_vsjet_dm_syst_{self.year}{('_'+ self.runPeriod if self.runPeriod else '')}_dm11", datacard_label=f"CMS_eff_t_syst_DM11_{self.year_period}"),
+            Systematic("deepTau_syst_dm0", f"_tau_vsjet_dm_syst_{self.year}{('_'+ self.runPeriod if self.runPeriod else '')}_dm0", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_syst_DM0_{self.year_period}"),
+            Systematic("deepTau_syst_dm1", f"_tau_vsjet_dm_syst_{self.year}{('_'+ self.runPeriod if self.runPeriod else '')}_dm1", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_syst_DM1_{self.year_period}"),
+            Systematic("deepTau_syst_dm10", f"_tau_vsjet_dm_syst_{self.year}{('_'+ self.runPeriod if self.runPeriod else '')}_dm10", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_syst_DM10_{self.year_period}"),
+            Systematic("deepTau_syst_dm11", f"_tau_vsjet_dm_syst_{self.year}{('_'+ self.runPeriod if self.runPeriod else '')}_dm11", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_syst_DM11_{self.year_period}"),
 
             #Systematic("jetTauFakes", "", up="_tau_vsjet_up", down="_tau_vsjet_down", decorrelate="year"),
-            Systematic("etauFR", "_tau_vse", datacard_label=f"CMS_scale_t_eFake_{self.year}", label=f"CMS_scale_t_eFake_{self.year}", decorrelate="year"), # should be split by eta bin
-            Systematic("mutauFR", "_tau_vsmu", datacard_label=f"CMS_scale_t_muFake_{self.year}", label=f"CMS_scale_t_muFake_{self.year}"), # should be split by eta region
+            Systematic("etauFR", "_tau_vse", datacard_label=f"CMS_scale_t_DeepTau2017v2p1_genElectron_{self.year}"), # should be split by eta bin
+            Systematic("mutauFR", "_tau_vsmu", datacard_label=f"CMS_scale_t_DeepTau2017v2p1_genMuon_{self.year}"), # should be split by eta region
 
             Systematic("eleReco", "", up="_ele_reco_up", down="_ele_reco_down", datacard_label="CMS_eff_e_reco"), # eleReco & eleIso correlated : https://twiki.cern.ch/twiki/bin/view/CMS/EgammaRunIIRecommendations
             Systematic("eleIso", "", up="_ele_iso_up", down="_ele_iso_down", datacard_label="CMS_eff_e_id"), # actually electron MVA ID SFs, correlated https://twiki.cern.ch/twiki/bin/view/CMS/EgammaRunIIRecommendations#Recommendations_on_Combining_Sys
@@ -1586,7 +1587,7 @@ class BaseConfig(cmt_config):
             Systematic("trigSFmet", "", up="_met_statup", down="_met_statdown", datacard_label=f"CMS_B2G25005_trig_eff_met_{self.year}"),
 
             Systematic("PUjetID", "", up="_up", down="_down", datacard_label=f"CMS_eff_j_PUJetID_eff_{self.year_period}"),
-            Systematic("pu", "", up="Up", down="Down", datacard_label=f"CMS_pileup_{self.year}"),
+            Systematic("pu", "", up="Up", down="Down", datacard_label=f"CMS_pileup_13TeV"),
             Systematic("empty", "", up="", down=""),
 
             # btag shape uncertainties (there is also the JEC variations to use as well). 2016 pre&postVFP have to be decorrelated
@@ -2100,7 +2101,7 @@ class BaseConfig(cmt_config):
                         "zz_sl_signal": 1.05
                     },
                 },
-                f"CMS_scale_j_Absolute_{self.year_period}" : {
+                f"CMS_scale_j_Absolute_{self.year}" : {
                     "etau" : {
                         "dy": 1.05,
                         "higgs": 1.07,
@@ -2159,7 +2160,7 @@ class BaseConfig(cmt_config):
                         "zz_sl_signal": 1.05,
                     },
                 },
-                f"CMS_scale_j_BBEC1_{self.year_period}" : {
+                f"CMS_scale_j_BBEC1_{self.year}" : {
                     "etau" : {
                         "dy": 1.05,
                         "higgs": 1.05,
@@ -2320,7 +2321,7 @@ class BaseConfig(cmt_config):
                         "zz_sl_signal": 1.04,
                     },
                 },
-                f"CMS_scale_j_RelativeSample_{self.year_period}" : {
+                f"CMS_scale_j_RelativeSample_{self.year}" : {
                     "etau" : {
                         "dy"     : 1.06,
                         "higgs": 1.05,
@@ -2380,12 +2381,12 @@ class BaseConfig(cmt_config):
                     },
                 },
                 "CMS_scale_j_EC2" : { "all" :  1.01 },
-                f"CMS_scale_j_EC2_{self.year_period}" : { "all" : 1.02 },
+                f"CMS_scale_j_EC2_{self.year}" : { "all" : 1.02 },
                 "CMS_scale_j_HF" : { "all" : 1.01 },
-                f"CMS_scale_j_HF_{self.year_period}" : { "all" :  1.005 },
+                f"CMS_scale_j_HF_{self.year}" : { "all" :  1.005 },
                 f"CMS_res_j_{self.year_period}" : {"all" : 1.05}, # TODO to check for all masses and also for boosted HPS
 
-                f"CMS_scale_e_{self.year_period}" :{"all" : 1.01 },
+                f"CMS_scale_e_{self.year}" :{"all" : 1.01 },
                 "CMS_res_e" :{"all" : 1.005 },
                 "CMS_eff_e_reco" : {"etau" : {"all":1.005}, "all":False},
                 "CMS_eff_e_id" : {"etau" : {"all":1.02}, "all":False},
@@ -2402,7 +2403,7 @@ class BaseConfig(cmt_config):
                     },
                 },
 
-                f"CMS_pileup_{self.year}" : {"all":{
+                f"CMS_pileup_13TeV" : {"all":{
                     "dy" : 1.06,
                     "tt" : 1.06,
                     "signals" : 1.04,
@@ -2572,7 +2573,7 @@ class BaseConfig(cmt_config):
                         "all": 1.05,
                     },
                 },
-                f"CMS_scale_j_Absolute_{self.year_period}" : {
+                f"CMS_scale_j_Absolute_{self.year}" : {
                     "etau" : {
                         "backgrounds": 1.04,
                         "zz_sl_signal": 1.04,
@@ -2588,7 +2589,7 @@ class BaseConfig(cmt_config):
                         "zz_sl_signal": 1.04,
                     },
                 },
-                f"CMS_scale_j_BBEC1_{self.year_period}" : {
+                f"CMS_scale_j_BBEC1_{self.year}" : {
                     "etau" : {
                         "all": 1.02
                     },
@@ -2621,7 +2622,7 @@ class BaseConfig(cmt_config):
                          "all": 1.04,
                     },
                 },
-                f"CMS_scale_j_RelativeSample_{self.year_period}" : {
+                f"CMS_scale_j_RelativeSample_{self.year}" : {
                     "etau" : {
                          "all": 1.06,
                     },
@@ -2633,12 +2634,12 @@ class BaseConfig(cmt_config):
                     },
                 },
                 "CMS_scale_j_EC2" : { "all" : 1.01 },
-                f"CMS_scale_j_EC2_{self.year_period}" : { "all" : 1.02 },
+                f"CMS_scale_j_EC2_{self.year}" : { "all" : 1.02 },
                 "CMS_scale_j_HF" : { "all" : 1.01 },
-                f"CMS_scale_j_HF_{self.year_period}" : { "all" : 1.005 },
+                f"CMS_scale_j_HF_{self.year}" : { "all" : 1.005 },
                 f"CMS_res_j_{self.year_period}" : {"all" : 1.02},
 
-                f"CMS_scale_e_{self.year_period}" :{"etau" : 1.01, "all":False},
+                f"CMS_scale_e_{self.year}" :{"etau" : 1.01, "all":False},
                 "CMS_res_e" :{"etau" : 1.005, "all":False},
 
                 "CMS_eff_e_reco" : {"etau" : 1.005, "all":False},
@@ -2659,7 +2660,7 @@ class BaseConfig(cmt_config):
                         "all":1.006
                     }
                 },
-                "CMS_eff_t_high_pt":{
+                "CMS_eff_t_DeepTau2017v2p1_VSjet_pt_syst_highpT":{
                     "tautau": {
                         "dy" : 1.03,
                         "tt" : 1.005,
@@ -2672,7 +2673,7 @@ class BaseConfig(cmt_config):
                         "signals" : 1.02,
                         "all" : 1.02,
                     }},
-                # "CMS_eff_t_high_pt" : {
+                # "CMS_eff_t_DeepTau2017v2p1_VSjet_pt_syst_highpT" : {
                 #     "tautau" : {"all" : 1.015},
                 #     "all" : {"all" : 1.005}
                 # },
@@ -2684,64 +2685,64 @@ class BaseConfig(cmt_config):
                     "tautau" : {"tt":False, "all" : 1.01},
                     "all" : {"dy":1.004, "signals":1.004, "all" : False}
                 },
-                f"CMS_eff_t_high_pt_extrap" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_pt_syst_highpT_extrap" : {
                     "tautau" : {"dy" : 1.01, "signals":1.01,  "all":1.003},
                     "all" : {"all" : 1.005}
                 },
-                f"CMS_eff_t_stat1_DM0_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat1_DM0_{self.year_period}" : {
                     "tautau" : {"dy" : 1.009, "signals": 1.009, "all" : 1.002,},
                     "all" : {"dy" : 1.005, "signals": 1.005, "all" : False},
                 },
-                f"CMS_eff_t_stat1_DM1_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat1_DM1_{self.year_period}" : {
                     "tautau" : {"dy":1.015, "signals": 1.01, "all":1.006},
                     "all" : {"dy" : 1.008, "signals": 1.008, "all" : False},
                 },
-                f"CMS_eff_t_stat1_DM10_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat1_DM10_{self.year_period}" : {
                     "tautau" : { "all" : 1.008},
                     "all" : { "all" : 1.004},
                 },
-                f"CMS_eff_t_stat1_DM11_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat1_DM11_{self.year_period}" : {
                     "tautau" : { "all" : 1.005},
                     "all" : { "all" : 1.001},
                 },
-                f"CMS_eff_t_stat2_DM0_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat2_DM0_{self.year_period}" : {
                     "tautau" : { "dy" : 1.012, "signals":1.012, "tt":1.006, "all":1.012},
                     "all" : {"tt":1.002, "all" : 1.006},
                 },
-                f"CMS_eff_t_stat2_DM1_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat2_DM1_{self.year_period}" : {
                     "tautau" : { "dy" : 1.016, "signals":1.011, "tt":1.011, "all":1.011},
                     "all" : {"all" : 1.007},
                 },
-                f"CMS_eff_t_stat2_DM10_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat2_DM10_{self.year_period}" : {
                     "tautau" : { "dy" : 1.013, "signals":1.01, "tt":1.008, "all":1.013},
                     "all" : {"all" : 1.006},
                 },
-                f"CMS_eff_t_stat2_DM11_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat2_DM11_{self.year_period}" : {
                     "tautau" : {"all":1.005},
                     "all" : {"all" : 1.001},
                 },
-                "CMS_eff_t_syst" : {
+                "CMS_eff_t_DeepTau2017v2p1_VSjet_pt_syst_alleras" : {
                     "tautau" : { "dy" : 1.035, "signals":1.043, "tt":1.025, "all":1.03},
                     "all" : {"signals":1.02, "tt":1.007, "all" : 1.02},
                 },
-                f"CMS_eff_t_syst_DM0_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_syst_DM0_{self.year_period}" : {
                     "tautau" : { "dy" : 1.008, "signals":1.008, "tt":1.002, "all":1.005},
                     "all" : {"all" : 1.003},
                 },
-                f"CMS_eff_t_syst_DM1_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_syst_DM1_{self.year_period}" : {
                     "tautau" : { "dy" : 1.015 if self.year == 2016 else 1.01, "signals":1.012, "tt":1.008, "all":1.008},
                     "all" : {"all" : 1.005},
                 },
-                f"CMS_eff_t_syst_DM10_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_syst_DM10_{self.year_period}" : {
                     "tautau" : { "all" : 1.006},
                     "all" : {"all" : 1.003},
                 },
-                f"CMS_eff_t_syst_DM11_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_syst_DM11_{self.year_period}" : {
                     "tautau" : { "all" : 1.005},
                     "all" : {"all" : 1.003},
                 },
-                f"CMS_scale_t_eFake_{self.year}":{"etau":{"all": 1.02}, "all":False},
-                f"CMS_scale_t_muFake_{self.year}":{"mutau":{"all": 1.005}, "all":False},
+                f"CMS_scale_t_DeepTau2017v2p1_genElectron_{self.year}":{"etau":{"all": 1.02}, "all":False},
+                f"CMS_scale_t_DeepTau2017v2p1_genMuon_{self.year}":{"mutau":{"all": 1.005}, "all":False},
 
                 "CMS_btag_fullShape_lf": {"all":{"backgrounds": 1.04, "signals": 1.05}},
                 "CMS_btag_fullShape_hf": {
@@ -2776,7 +2777,7 @@ class BaseConfig(cmt_config):
                 }},
 
                 f"CMS_eff_j_PUJetID_eff_{self.year_period}" : {"all" : 1.01},
-                f"CMS_pileup_{self.year}" : {
+                f"CMS_pileup_13TeV" : {
                     "all":{
                         "dy" : 1.05, # seems to have a real shape effect but not enough stat to really use the template
                         "tt" : 1.05,
@@ -2825,17 +2826,17 @@ class BaseConfig(cmt_config):
                 f"CMS_res_j_{self.year_period}":{"all" : {"smooth":True, "symmetrize":(True if self.year == 2016 else "skip_low_stat_uncert_bin")}},
                 "CMS_scale_j_RelativeBal":{"all" : {"smooth":True, "symmetrize":True if self.year == 2016 else "skip_low_stat_uncert_bin", "low_stat_uncertainty_threshold":0.02}},
                 "CMS_scale_j_FlavorQCD":{"all" : {"smooth":True, "symmetrize":"skip_low_stat_uncert_bin"}},
-                f"CMS_scale_j_BBEC1_{self.year_period}":{"all" : {"smooth":True, "symmetrize":True if self.year == 2016 else "skip_low_stat_uncert_bin"}}, # 1.02 if self.year == 2016
+                f"CMS_scale_j_BBEC1_{self.year}":{"all" : {"smooth":True, "symmetrize":True if self.year == 2016 else "skip_low_stat_uncert_bin"}}, # 1.02 if self.year == 2016
                 "CMS_scale_j_BBEC1":{"all" : {"smooth":True, "symmetrize":"skip_low_stat_uncert_bin"}},
                 "CMS_scale_j_HF":{"all" : {"backgrounds": 1.01, "signals":1.02}}, # also effected by btag reshaping weight
-                f"CMS_scale_j_HF_{self.year_period}":{ "all" : 1.005 }, # also effected by btag reshaping weight
-                f"CMS_scale_j_RelativeSample_{self.year_period}":{"all" : {"smooth":True, "symmetrize":True if self.year == 2016 else "skip_low_stat_uncert_bin", "low_stat_uncertainty_threshold":0.015}},
-                f"CMS_scale_j_EC2_{self.year_period}":{"all" : {"smooth":True, "symmetrize":True if self.year == 2016 else "skip_low_stat_uncert_bin"}}, # 1.02 if self.year == 2016 else
+                f"CMS_scale_j_HF_{self.year}":{ "all" : 1.005 }, # also effected by btag reshaping weight
+                f"CMS_scale_j_RelativeSample_{self.year}":{"all" : {"smooth":True, "symmetrize":True if self.year == 2016 else "skip_low_stat_uncert_bin", "low_stat_uncertainty_threshold":0.015}},
+                f"CMS_scale_j_EC2_{self.year}":{"all" : {"smooth":True, "symmetrize":True if self.year == 2016 else "skip_low_stat_uncert_bin"}}, # 1.02 if self.year == 2016 else
                 "CMS_scale_j_EC2": {"all" :  {"smooth":True, "symmetrize":True if self.year == 2016 else "skip_low_stat_uncert_bin"}}, # ( 1.01 if self.year == 2016 else # EC2 JEC is very very small, but for some reason in 2016 the btag reshaping weight induced a ~3% shift in yield in the EC2 varied template (one-sided). SO we replace with lnN for 2016 (it seems JEC dependent SF do not fix the issue)
                 f"CMS_scale_j_Absolute":{"all" : {"smooth":True, "symmetrize":True if self.year == 2016 else "skip_low_stat_uncert_bin", "low_stat_uncertainty_threshold":0.015}},
-                f"CMS_scale_j_Absolute_{self.year_period}":{"all" : {"smooth":True, "symmetrize":True if self.year == 2016 else "skip_low_stat_uncert_bin"}},
+                f"CMS_scale_j_Absolute_{self.year}":{"all" : {"smooth":True, "symmetrize":True if self.year == 2016 else "skip_low_stat_uncert_bin"}},
 
-                f"CMS_scale_e_{self.year_period}": {
+                f"CMS_scale_e_{self.year}": {
                     "etau" : {
                         "dy" : 1.015,
                         "tt" : 1.01,
@@ -2866,7 +2867,7 @@ class BaseConfig(cmt_config):
                         "backgrounds" : 1.02,
                     }
                 },
-                f"CMS_scale_t_eFake_{self.year}":{
+                f"CMS_scale_t_DeepTau2017v2p1_genElectron_{self.year}":{
                     "etau":{
                         "dy": {"smooth":True, "symmetrize":True}, # only one significant (with shape effect)
                         "tt": False,
@@ -2886,7 +2887,7 @@ class BaseConfig(cmt_config):
                         "singlet":1.003, "t_tW_ttX":1.003,
                         "all":1.001,
                     }},
-                f"CMS_scale_t_muFake_{self.year}":{
+                f"CMS_scale_t_DeepTau2017v2p1_genMuon_{self.year}":{
                     "mutau":{
                         "dy": {"smooth":True, "symmetrize":True}, # only one significant (with shape effect)
                         "signals":False,
@@ -2897,7 +2898,7 @@ class BaseConfig(cmt_config):
                     "tautau": {"all": 1.009},
                     "all" : {"all": 1.017}
                 },
-                "CMS_eff_t_high_pt" : {
+                "CMS_eff_t_DeepTau2017v2p1_VSjet_pt_syst_highpT" : {
                     "tautau" : {"all" : 1.015},
                     "all" : {"all" : 1.005}
                 },
@@ -2909,59 +2910,59 @@ class BaseConfig(cmt_config):
                     "tautau" : {"all" : 1.005},
                     "all" : {"all" : False}
                 },
-                f"CMS_eff_t_high_pt_extrap" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_pt_syst_highpT_extrap" : {
                     "tautau" : {"all" : 1.002},
                     "all" : {"all" : False}
                 },
-                f"CMS_eff_t_stat1_DM0_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat1_DM0_{self.year_period}" : {
                     "tautau" : {"dy" : 1.006, "signals": 1.008, "all" : 1.002,},
                     "all" : {"dy" : 1.002, "signals": 1.002, "all" : False},
                 },
-                f"CMS_eff_t_stat1_DM1_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat1_DM1_{self.year_period}" : {
                     "tautau" : {"signals": 1.01, "tt":1.005, "all" : 1.008},
                     "all" : {"dy" : 1.002, "signals": 1.002, "all" : False},
                 },
-                f"CMS_eff_t_stat1_DM10_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat1_DM10_{self.year_period}" : {
                     "tautau" : { "all" : 1.006},
                     "all" : { "all" : 1.002},
                 },
-                f"CMS_eff_t_stat1_DM11_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat1_DM11_{self.year_period}" : {
                     "tautau" : { "all" : 1.005},
                     "all" : { "all" : 1.001},
                 },
-                f"CMS_eff_t_stat2_DM0_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat2_DM0_{self.year_period}" : {
                     "tautau" : { "dy" : 1.012, "signals":1.012, "tt":1.005, "all":1.012},
                     "all" : {"tt":1.002, "all" : 1.004},
                 },
-                f"CMS_eff_t_stat2_DM1_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat2_DM1_{self.year_period}" : {
                     "tautau" : { "dy" : 1.016, "signals":1.016, "tt":1.011, "all":1.011},
                     "all" : {"all" : 1.006},
                 },
-                f"CMS_eff_t_stat2_DM10_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat2_DM10_{self.year_period}" : {
                     "tautau" : { "dy" : 1.01, "signals":1.01, "tt":1.006, "all":1.01},
                     "all" : {"all" : 1.004},
                 },
-                f"CMS_eff_t_stat2_DM11_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_stat2_DM11_{self.year_period}" : {
                     "tautau" : {"all":1.005},
                     "all" : {"all" : 1.001},
                 },
-                "CMS_eff_t_syst" : {
+                "CMS_eff_t_DeepTau2017v2p1_VSjet_pt_syst_alleras" : {
                     "tautau" : { "dy" : 1.043, "signals":1.043, "tt":1.03, "all":1.03},
                     "all" : {"signals":1.02, "all" : 1.018},
                 },
-                f"CMS_eff_t_syst_DM0_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_syst_DM0_{self.year_period}" : {
                     "tautau" : { "dy" : 1.008, "signals":1.009, "tt":1.002, "all":1.005},
                     "all" : {"all" : 1.002},
                 },
-                f"CMS_eff_t_syst_DM1_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_syst_DM1_{self.year_period}" : {
                     "tautau" : { "dy" : 1.015 if self.year == 2016 else 1.01, "signals":1.012, "tt":1.008, "all":1.008},
                     "all" : {"all" : 1.005},
                 },
-                f"CMS_eff_t_syst_DM10_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_syst_DM10_{self.year_period}" : {
                     "tautau" : { "all" : 1.006},
                     "all" : {"all" : 1.003},
                 },
-                f"CMS_eff_t_syst_DM11_{self.year_period}" : {
+                f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_syst_DM11_{self.year_period}" : {
                     "tautau" : { "all" : 1.005},
                     "all" : {"all" : 1.003},
                 },
@@ -2985,7 +2986,7 @@ class BaseConfig(cmt_config):
 
 
                 f"CMS_eff_j_PUJetID_eff_{self.year_period}" : {"all" : 1.01},
-                f"CMS_pileup_{self.year}" : {
+                f"CMS_pileup_13TeV" : {
                     "all":{
                         "dy" : {"smooth":True, "symmetrize":False}, # seems to have a real shape effect
                         "tt" : {"smooth":True, "symmetrize":False},
@@ -3056,8 +3057,8 @@ class BaseConfig(cmt_config):
             }
         
         d |= {
-            "CMS_l1_ecal_prefiring_2016preVFP" : {"all" : 1.01},
-            "CMS_l1_ecal_prefiring_2016postVFP" : {"all" : 1.01},
+            "CMS_l1_ecal_prefiring_2016" : {"all" : 1.01},
+            #"CMS_l1_ecal_prefiring_2016postVFP" : {"all" : 1.01},
             "CMS_l1_ecal_prefiring_2017" : {"all" : 1.01},
             "CMS_l1_ecal_prefiring_2018" : {"all" : False},
         }
