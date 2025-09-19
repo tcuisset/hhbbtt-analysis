@@ -1,3 +1,5 @@
+# unit is pb
+# 
 # Finding cross-sections :
 # - XSDB
 # - https://twiki.cern.ch/twiki/bin/viewauth/CMS/StandardModelCrossSectionsat13TeV
@@ -132,25 +134,29 @@ cross_section_dict = {
 
     # https://twiki.cern.ch/twiki/bin/viewauth/CMS/StandardModelCrossSectionsat13TeV (from https://indico.cern.ch/event/841566/contributions/3565385/attachments/1914850/3185933/Drell-Yan_jets_crosssection_September2019_update.pdf)
     # has theory computation Z->mumu + jets 2025.74 pb ±2% (scale) ie 6077.22 pb (Z->ll)
-    "dy":               6424.0,                   # XSDB : TODO use value from https://twiki.cern.ch/twiki/bin/viewauth/CMS/StandardModelCrossSectionsat13TeV maybe ?
-    "dy_ptz1":          1485.0,                   # XSDB
-    "dy_ptz2":          397.4,                    # XSDB
-    "dy_ptz3":          97.2,                     # XSDB
-    "dy_ptz4":          3.701,                    # XSDB
-    "dy_ptz5":          0.5086,                   # XSDB
-    "dy_ptz6":          0.040981055,              # XSDB
-    "dy_0j":            5090.0,                   # XSDB
-    "dy_1j":            983.5,                    # XSDB
-    "dy_2j":            353.6,                    # XSDB
+    # XSDB : 6424.0
+    # k-factor = (2025.74*3/6424.0) = 0.9460
+    "dy":               0.9460 * 6424.0,                   # XSDB : TODO use value from https://twiki.cern.ch/twiki/bin/viewauth/CMS/StandardModelCrossSectionsat13TeV maybe ?
+    "dy_ptz1":          0.9460 * 1485.0,                   # XSDB
+    "dy_ptz2":          0.9460 * 397.4,                    # XSDB
+    "dy_ptz3":          0.9460 * 97.2,                     # XSDB
+    "dy_ptz4":          0.9460 * 3.701,                    # XSDB
+    "dy_ptz5":          0.9460 * 0.5086,                   # XSDB
+    "dy_ptz6":          0.9460 * 0.040981055,              # XSDB
+    "dy_0j":            0.9460 * 5090.0,                   # XSDB
+    "dy_1j":            0.9460 * 983.5,                    # XSDB
+    "dy_2j":            0.9460 * 353.6,                    # XSDB
 
-    "ewk_z":            6.215,                    # XSDB LO
+    "ewk_z":            6.215,                    # XSDB LO (checked with Giacomo)
     "ewk_wplus":        39.05,                    # XSDB LO
     "ewk_wminus":       32.05,                    # XSDB LO
 
     # XSDB from genxsec shows way higher xs but then there is weird Pythia filter to remove ttZ/gamma overlap
     # taken from https://twiki.cern.ch/twiki/bin/view/LHCPhysics/TtbarNNLO ?
-    "tt_dl":            88.29,                    # XSDB NNLO (from theory) +4.8%-6.1%
-    "tt_sl":            365.34,                   # XSDB NNLO (from theory) +4.8%-6.1%
+    # recommended ttbar xs is 833.9	+20.5-30.0(scale)	± 21.0(pdf/alphaS)	-22.5 +23.2(top mass, not to be used)
+    # |Fully leptonic (pb) | Semi-leptonic (pb) | Fully hadronic (pb)| = | 88.51 | 366.45 | 378.93 | 
+    "tt_dl":            88.29,                    # XSDB NNLO (from theory) +4.8%-6.1% this and following are not fully up to date but close enough
+    "tt_sl":            365.34,                   # XSDB NNLO (from theory) +4.8%-6.1% 
     "tt_fh":            377.96,                   # XSDB NNLO (from theory) +4.8%-6.1%	
 
     "st_tw_antitop":    35.85,                    # 0.5 * https://twiki.cern.ch/twiki/bin/view/LHCPhysics/SingleTopRefXsec#:~:text=a2-,71.7,-%2B1.326 (XSDB 34.97 or 32.51)
@@ -237,10 +243,12 @@ cross_section_dict = {
     # "zh_hbb_zqq":     0.5612,                   # XSDB NLO
     # # "zh_hbb_zqq":   0.36,                     # AN
 
-    "wminush_htt":      0.5412,                   # XSDB NLO
+    # WH from theory : xs(pp->WH)=1.362pb (+-~2%), xs(pp->W^- H, W->lnu)=0.0593, xs(W^+ H, W->lnu)=0.094 BR(H->tautau)=0.0622
+    # W+H is thus : 1.362 * (0.0593)/(0.0593+0.094) * 0.0622 = 0.033
+    "wminush_htt":      0.033,                   # XSDB NLO gives 0.5412 which is the W^+ H cross-section without Htautau BR
     # "wminush_htt":    0.0334,                   # AN
 
-    "wplush_htt":       0.867,                    # XSDB NLO
+    "wplush_htt":       0.0519,                    # XSDB NLO gives 0.867, 1.362 * (0.094)/(0.0593+0.094) * 0.0622 = 0.0519
     # "wplush_htt":     0.05268,                  # AN
 
     # "vbf_htt":        3.748,                    # https://twiki.cern.ch/twiki/bin/view/CMS/SummaryTable1G25ns#Diboson:~:text=1478412-,3.748,-x%200.0632
@@ -258,7 +266,7 @@ cross_section_dict = {
     # # "tth_nonbb":    0.5638,                   # XSDB NLO
     # # "tth_nonbb":    0.17996,                  # AN
 
-    "ggH_ZZ":           28.87,                    # XSDB NLO
+    "ggH_ZZ":           0.19,                    # XSDB NLO says 28.87, does not include Higgs decay (cross-check : ggH=48pb, BR(H->ZZ)=0.028, BR(ZZ->2L2Q)=0.1*0.70*2, total=48*0.028*0.1*0.7*2=0.19pb)
 
     # Theory : xs(gg->HH)=30.77fb (=0.0308pb)
     # BR(HH->bbtautau) = 0.073
