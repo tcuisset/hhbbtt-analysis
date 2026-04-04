@@ -218,6 +218,51 @@ MET_unclusteredEnergy:
         met_smear_tag_data: "_xycorr" # useless since that does not run on data, but for consistency
         met_smear_tag: "tes_electron_xycorr" # defines the input smear_tag
 
+######## METnoMu
+# 1) compute METNoMu_KLUB (taking into account only the signal muon)
+# 2)cut on METNoMu_KLUB_pt > 180
+# 3) compute new trigSF
+METNoMuKLUB:
+    name: METNoMuRDF
+    path: Tools.Tools.HHLepton
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        runPeriod: self.config.runPeriod
+        use_KLUB_method: True
+        pairType_branch: pairType_preliminary
+        use_corrected_met: True
+        met_smear_tag: "tes_electron_xycorr"
+        met_smear_tag_data: "_xycorr" # on data only XY corrections are applied to MET, there is no TES or electron S&S      
+# computing also METNoMu using "all PFMuon" method (which is actually all looseID muons because we do not save isPFMuon branch)
+# only used for plotting cross-checks
+METNoMuRDF:
+    name: METNoMuRDF
+    path: Tools.Tools.HHLepton
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        runPeriod: self.config.runPeriod
+        use_KLUB_method: False
+        muon_id_branch: Muon_isPFcand # Muon_mediumId here we want normally all PF muons
+        ignore_if_no_muon_branches: False
+        use_corrected_met: True
+        met_smear_tag: "tes_electron_xycorr"
+        met_smear_tag_data: "_xycorr" # on data only XY corrections are applied to MET, there is no TES or electron S&S      
+METNoMuRawRDF:
+    name: METNoMuRDF
+    path: Tools.Tools.HHLepton
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        runPeriod: self.config.runPeriod
+        use_KLUB_method: False
+        muon_id_branch: Muon_isPFcand # Muon_mediumId
+        ignore_if_no_muon_branches: False
+        use_corrected_met: False
+        met_smear_tag: ""
+        met_smear_tag_data: ""
+
 
 ####### Creating definitvive pairType (adding MET_pt cut to boostedTaus)
 HHLeptonPairTypeMETCutRDF:
@@ -230,8 +275,16 @@ HHLeptonPairTypeMETCutRDF:
         met_smear_tag_data: "_xycorr" # on data only XY corrections are applied to MET, there is no TES or electron S&S
         met_smear_tag: "tes_electron_xycorr"
         useBoostedTaus: self.dataset.process.isMC or not self.dataset.has_tag("dataNoBoostedTaus") # don't forget to change this also in hhlepton
-        METVariableForCut: MET # change here for METNoMu
+        METVariableForCut: METNoMu_KLUB # change here for METNoMu
 
+KLUBMETtrigSFRDF:
+    name: KLUBMETtrigSFRDF
+    path: Tools.Tools.Htt_trigSF
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        runPeriod: self.config.runPeriod
+        met_smear_tag: "tes_electron_xycorr"
 
 ########################### FatJet JME corrections 
 # we put these corrections here because they do not propagate to MET thus can be put later after filter in hhlepton (processing time optimization)
@@ -341,7 +394,7 @@ fatjetvar:
         year: self.config.year
         isMC: self.dataset.process.isMC
         variables_withSyst: [pt, mass]
-        variables_withoutSyst: [eta, phi, msoftdrop, particleNetLegacy_Xbb, particleNetLegacy_QCD, particleNet_massCorr, tau1, tau2]
+        variables_withoutSyst: [eta, phi, msoftdrop, particleNetLegacy_Xbb, particleNetLegacy_QCD, particleNet_massCorr, particleNetLegacy_mass, particleNetWithMass_TvsQCD, particleNetWithMass_WvsQCD, particleNetWithMass_ZvsQCD, particleNet_XteVsQCD, particleNet_XtmVsQCD, particleNet_XttVsQCD, tau1, tau2, tau3]
         variables_MConly: [hadronFlavour]
         index: fatjet_JetIdx
         input_prefix: FatJet

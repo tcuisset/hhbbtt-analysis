@@ -44,3 +44,31 @@ BtagReshapeExtrapFactorRDF:
         isMC: self.dataset.process.isMC
         runPeriod: self.config.runPeriod
         btag_extrap_type: self.dataset.process.get_aux("btag_extrap_type")
+
+
+### ADDING STUFF FOR BOOSTEDTAU
+top_pt_reweight:
+    name: TopKinematicReweighingRDF
+    path: Tools.Tools.theory
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        dataset: self.dataset.name
+
+# FatJet X->bb tagging scale factors
+# AK8GenRDF:
+#     name: AK8GenRDF
+#     path: Tools.Tools.gen_information
+#     parameters:
+#         year: self.config.year
+#         isMC: self.dataset.process.isMC
+## creating the weights decorrelated and 
+FatJetParticleNetSFProducerNominalOne:
+    name: FatJetParticleNetUncertaintyProducerRDF
+    path: Tools.Tools.fatjet_pnet_sf
+    parameters:
+        year: self.config.year
+        runPeriod: self.config.runPeriod
+        isMC: self.dataset.process.isMC
+        dataset: self.dataset.name
+        fatjet_bb_type: self.dataset.process.get_aux("fatjet_bb_type")
