@@ -19,6 +19,12 @@ bbtautau_sig_bkg:
         removeZH: self.dataset.process.get_aux('removeZH', False)
         enable_filter: True
 
+ttHTauTauGenFilter:
+    name: ttHTauTauGenFilterRDF
+    path: Tools.Tools.gen_information
+    parameters:
+        enable: self.dataset.process.get_aux('remove_Htautau', False)
+
 gen_jets:
     name: GenJetsRDF
     path: Tools.Tools.gen_information
