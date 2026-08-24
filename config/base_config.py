@@ -767,7 +767,11 @@ class BaseConfig(cmt_config):
     def add_features(self):
         flat_ntuples = True # set to true to not use Jet_ collection but only bjet1/2_pt/... variables (for lightweight categorization)
         # important : for Categorization with --syetmatic  it is important that systematics are enabled here
-        systematics_mode = "full"
+        systematics_mode = "full" # HACK here
+        if systematics_mode == "reduced":
+            print("########## EVENT CHANGING SYSTS IN REDUCED MODE")
+        elif systematics_mode != "full":
+            print("DISABLEING EVENT CHANGING SYSTS !!!!!!!!!!!!!!!!!!!!!!")
         if systematics_mode in ["reduced", "full", "one_jec"]: # reduced systematics
             if systematics_mode == "reduced":
                 self.jec_systs = ["jec_1"] # jec_2
@@ -776,16 +780,21 @@ class BaseConfig(cmt_config):
             elif systematics_mode == "full":
                 self.jec_systs = ["jec_1", "jec_2", "jec_3", "jec_4", "jec_5", "jec_6", 
                                 "jec_7", "jec_8", "jec_9", "jec_10", "jec_11"]
-            self.jme_systs = ["jer"] + self.jec_systs
-            self.jet_systs_params = dict(central="jer", systematics=self.jme_systs)
-            self.tau_systs_params = dict(central="tes", systematics=["tes"])
             if systematics_mode == "reduced":
+                self.electron_systs = dict()
+                self.lepton_systs_params =  dict(systematics=["tes"]) # you may need to add central="tes", 
+                self.jec_systs = ["jec_1", "jec_2", "jec_4", "jec_6", "jec_7", "jec_9",  "jec_11"]
+            elif systematics_mode == "test":
                 self.electron_systs = dict()
                 self.lepton_systs_params =  dict(systematics=["tes"]) # you may need to add central="tes", 
             else:
                 self.electron_systs = dict(systematics=["ele_scale", "ele_resolution"])
                 self.lepton_systs_params =  dict(systematics=["ele_scale", "ele_resolution", "tes"]) # you may need to add central="tes", 
             self.didau_systs_params = self.lepton_systs_params # for dau1 & dau2 at same time (+MET)
+
+            self.jme_systs = ["jer"] + self.jec_systs
+            self.jet_systs_params = dict(central="jer", systematics=self.jme_systs)
+            self.tau_systs_params = dict(central="tes", systematics=["tes"])
 
             # met systs are special systematics to allow plotting of met variables without PrePlot crashing
             #self.met_systs = dict(central="met_tes_xycorr", systematics=list(map(lambda s:s.replace("_", "_MET_"), self.jec_systs)) + ["tes_MET", "met_unclustered_MET"]) 
