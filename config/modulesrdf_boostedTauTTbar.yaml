@@ -1,0 +1,694 @@
+# This configuration is used for PreProcess step but combines also computation of variables done at Categorization
+# done for studies only !! 
+
+lumifilter:
+    name: lumiFilterRDF
+    path: Base.Filters.lumiFilter
+    parameters:
+        isMC: self.dataset.process.isMC
+        year: self.config.year
+
+# filter bbtautau for datasets used as SM signal
+bbtautau_sig_bkg:
+    name: BBTauTauFilterRDF
+    path: Tools.Tools.gen_information
+    parameters:
+        ProcType: self.dataset.process.get_aux('ProcType', False)
+        isSigBBTT: self.dataset.process.get_aux('isSigBBTT', False)
+        isBkgBBTT: self.dataset.process.get_aux('isBkgBBTT', False)
+        removeZH: self.dataset.process.get_aux('removeZH', False)
+        enable_filter: True
+        
+ttHTauTauGenFilter:
+    name: ttHTauTauGenFilterRDF
+    path: Tools.Tools.gen_information
+    parameters:
+        enable: self.dataset.process.get_aux('remove_Htautau', False)
+
+gen_jets:
+    name: GenJetsRDF
+    path: Tools.Tools.gen_information
+    parameters:
+        isMC: self.dataset.process.isMC and self.dataset.process.isSignal
+
+gen_leptons:
+    name: GenLeptonsRDF
+    path: Tools.Tools.gen_information
+    parameters:
+        isMC: self.dataset.process.isMC and self.dataset.process.isSignal
+
+gen_variables:
+    name: GenVariablesRDF
+    path: Tools.Tools.gen_information
+    parameters:
+        isMC: self.dataset.process.isMC
+        enable_extra_gen: self.dataset.process.isMC and self.dataset.process.isSignal
+        dataset_name: self.dataset.name
+
+
+# dystitching:
+#     name: DYstitchingEasyRDF
+#     path: Tools.Tools.dyreweighting
+#     parameters:
+#         isDY: self.dataset.process.get_aux('isDY', False)
+
+# set genWeight to one for some bugged LO madgraph datasets (https://twiki.cern.ch/twiki/bin/view/CMS/MCKnownIssues#Different_weights_at_LHE_level_f)
+genWeightLOFix:
+    name: GenWeightLOFixRDF
+    path: Tools.Tools.genWeightLOFix
+    parameters:
+        isMC: self.dataset.process.isMC
+        setGenWeightToOne: self.dataset.get_aux('setGenWeightToOne', False)
+
+metfilter:
+    name: MetFilterRDF
+    path: Base.Filters.METfilters
+    parameters:
+        isMC: self.dataset.process.isMC
+        year: self.config.year
+
+# Electron_pt_smear_up/down & Electron_pt_scale_up/down for MC
+# eleScaleUncertainties:
+#     name: eleScaleUncertaintiesRDF
+#     path: Corrections.EGM.eleCorrections
+#     parameters:
+#         isMC: self.dataset.process.isMC
+#         year: self.config.year
+#         isUL: self.dataset.has_tag('ul')
+#         ispreVFP: self.config.get_aux('ispreVFP', False)
+
+# # Computes DeepTau SFs (event weights) and TES (tau energy scale) : *per-object variations*
+# # don't compute all the uncertainties if we are already applying a systematic (the weight systs are only applied on top of central)
+# tauSF:
+#     name: tauSFRDF
+#     path: Corrections.TAU.tauCorrections
+#     parameters:
+#         isMC: self.dataset.process.isMC
+#         year: self.config.year
+#         isUL: self.dataset.has_tag('ul')
+#         runPeriod: self.config.runPeriod
+#         tauId_algo: self.config.tauId_algo
+#         vsjet_wps: [Medium] # we use also VVVLoose for QCD but no SFs are available (only Loose, Medium, Tight, VTight )
+#         vsjet_pt_binned_uncertainties_PY: >-
+#             ["nom"] if systematic else 'all'
+#         vsjet_dm_binned_uncertainties_PY: >-
+#             ["nom"] if systematic else 'all'
+#         vse_wps: [VVLoose, Tight]
+#         vsmu_wps: [VLoose, Tight]
+boostedTauES:
+    name: boostedTauEnergyScaleRDF
+    path: Tools.Tools.dauIdIso
+    parameters:
+        isMC: self.dataset.process.isMC
+        year: self.config.year
+        runPeriod: self.config.runPeriod
+
+
+
+############### JME corrections for AK4 jets 
+# JEC should be first then JER on top of JEC nominal/variations (https://cms-talk.web.cern.ch/t/jer-and-jec-variation-question/46184/3)
+# JEC is already done in NanoAOD normally. So only variations need to be computed
+# 2018 MC : GT used 123X_upgrade2018_realistic_v2,  CondDB https://cms-conddb.cern.ch/cmsDbBrowser/list/Prod/gts/123X_upgrade2018_realistic_v2  - JetCorrectionsRecord is JetCorrectorParametersCollection_Summer19UL18_V5_MC_AK4PFchs
+# 2016APV MC : JetCorrectorParametersCollection_Summer19UL16APV_V7_MC_AK4PFchs
+# (otherwise JEC nominal would need to be computed here)
+
+### JEC
+# not specifying jec_sources will lead to the default being picked up which is the reduced set of 11 (names are year-dependent) + "Total".
+# *Either* "Total" or the 11 must be used, not all 12 of them !
+        # jec_sources: [FlavorQCD, RelativeBal, HF, BBEC1, EC2, Absolute, BBEC1_2018,
+            # EC2_2018, Absolute_2018, HF_2018, RelativeSample_2018, Total]
+
+# Computes jec_factor_{jecSource}_up/down which is an array for every jet
+jec_factors:
+    name: jecProviderRDF
+    path: Corrections.JME.jec
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        isUL: self.dataset.has_tag('ul')
+        ispreVFP: self.config.get_aux('ispreVFP', False)
+        jet_collection: Jet
+# Creates Jet_pt_{jecSource}_up/down branches
+jec_jet_corrections:
+    name: jecVarRDF
+    path: Corrections.JME.jec
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+
+
+## JER (only one single uncertainty, fine as long as we don't constrain it)
+# Smear jets in MC. Outputs : jet_smear_factor (_up/_down) & jet_pt_resolution
+jet_smearing:
+    name: jetSmearerRDF
+    path: Corrections.JME.smearing
+    parameters:
+        year: self.config.year
+        runPeriod: self.config.runPeriod
+        isMC: self.dataset.process.isMC
+        isUL: self.dataset.has_tag('ul')
+# Create Jet_pt_nom & Jet_mass_nom & Jet_pt_smeared_up/down & Jet_mass_smeared_up/down
+jer_jet:
+    name: jetVarRDF
+    path: Corrections.JME.smearing
+    parameters:
+        isMC: self.dataset.process.isMC
+        year: self.config.year
+
+
+#################### MET
+# HHJets uses MET for hhbtag, so compute MET before
+# TODO boostedTau systematics propagation to MET ???? (probably should deal with overlap with HPS taus ?)
+met_shift:
+    name: metShifterRDF
+    path: Corrections.JME.met
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        met_smear_tag_data: "" # not applied on data anyway, just here as reminder
+        met_smear_tag: "tes_electron"
+        jet_syst: "" # do not smear MET. Will be overriden for JEC & JER
+        propagate_jer_smearing: False # prevent JER variations from being propagated to MET
+        propagate_tes: False 
+        propagate_electron: False 
+
+# MET XY corrections. Produces MET_smeared_xycorr_pt_{met_syst} & MET_smeared_xycorr_phi_{met_syst}
+MET_XYCorrections:
+    name: MET_XYCorrections_RDF
+    path: Corrections.JME.met
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        runEra: self.dataset.runEra
+        ispreVFP: self.config.get_aux('ispreVFP', False)
+        met_smear_tag_data: "" # on data  there is no TES or electron S&S 
+        met_smear_tag: "tes_electron" # defines the input smear_tag
+
+MET_unclusteredEnergy:
+    name: MET_UnclusteredEnergy_RDF
+    path: Corrections.JME.met
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        met_smear_tag_data: "_xycorr" # useless since that does not run on data, but for consistency
+        met_smear_tag: "tes_electron_xycorr" # defines the input smear_tag
+
+
+boostedTauTTbarMETCut:
+    name: boostedTauTTbarMETCutRDF
+    path: Tools.Tools.boostedTauTTbar
+    parameters:
+        isMC: self.dataset.process.isMC
+        year: self.config.year
+        runEra: self.dataset.runEra
+        met_smear_tag: "tes_electron_xycorr"
+        met_smear_tag_data: "_xycorr"
+        filter: False # TODO REMOVED MET CUT
+
+
+########################### FatJet JME corrections 
+# we put these corrections here because they do not propagate to MET thus can be put later after filter in hhlepton (processing time optimization)
+# same but for FatJet. Actually uses the same correction sources as AK4, but we still need to compute the variations for each AK8 jet
+jec_factors_fatjet:
+    name: jecProviderRDF
+    path: Corrections.JME.jec
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        isUL: self.dataset.has_tag('ul')
+        ispreVFP: self.config.get_aux('ispreVFP', False)
+        jet_collection: FatJet
+jec_fatjet_corrections:
+    name: jecVarRDF
+    path: Corrections.JME.jec
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        jet_collection: FatJet
+
+
+# FatJet smearing. Outputs : fatjet_smear_factor (_up/_down) & fatjet_pt_resolution
+fatjet_smearing:
+    name: jetSmearerRDF
+    path: Corrections.JME.smearing
+    parameters:
+        year: self.config.year
+        runPeriod: self.config.runPeriod
+        isMC: self.dataset.process.isMC
+        isUL: self.dataset.has_tag('ul')
+        type: fatjerc
+# Create FatJet_pt_nom & FatJet_mass_nom & FatJet_pt_smeared_up/down & FatJet_mass_smeared_up/down
+jer_fatjet:
+    name: jetVarRDF
+    path: Corrections.JME.smearing
+    parameters:
+        isMC: self.dataset.process.isMC
+        year: self.config.year
+        type: fatjerc
+
+###########################################################
+# Trigger & lepton selections.
+ttbarTagProbeSel:
+    name: boostedTauTTbarRDF
+    path: Tools.Tools.boostedTauTTbar
+    parameters:
+        isMC: self.dataset.process.isMC
+        year: self.config.year
+        ispreVFP: self.config.get_aux('ispreVFP', False)
+        runEra: self.dataset.runEra
+        btag_wp: self.config.btag_algo_wps.medium
+        filter: True
+        met_smear_tag: "tes_electron_xycorr"
+        met_smear_tag_data: "_xycorr" # on data only XY corrections are applied to MET, there is no TES or electron S&S   
+
+
+ttbarTagProbeVars:
+    name: boostedTauTTbarVariablesRDF
+    path: Tools.Tools.boostedTauTTbar
+    parameters:
+        isMC: self.dataset.process.isMC
+        year: self.config.year
+        runEra: self.dataset.runEra
+
+
+
+ttbarTagProbeTrigger:
+    name: boostedTauTTbarTriggerMatchRDF
+    path: Tools.Tools.boostedTauTTbar
+    parameters:
+        isMC: self.dataset.process.isMC
+        year: self.config.year
+        runEra: self.dataset.runEra
+        filter: False
+
+
+
+######## METnoMu
+# 1) compute METNoMu_KLUB (taking into account only the signal muon)
+# 2)cut on METNoMu_KLUB_pt > 180
+# 3) compute new trigSF
+# METNoMuKLUB:
+#     name: METNoMuRDF
+#     path: Tools.Tools.HHLepton
+#     parameters:
+#         year: self.config.year
+#         isMC: self.dataset.process.isMC
+#         runPeriod: self.config.runPeriod
+#         use_KLUB_method: True
+#         pairType_branch: pairType_preliminary
+#         use_corrected_met: True
+#         met_smear_tag: "tes_electron_xycorr"
+#         met_smear_tag_data: "_xycorr" # on data only XY corrections are applied to MET, there is no TES or electron S&S      
+# computing also METNoMu using "all PFMuon" method (which is actually all looseID muons because we do not save isPFMuon branch)
+# only used for plotting cross-checks
+METNoMuRDF:
+    name: METNoMuRDF
+    path: Tools.Tools.HHLepton
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        runPeriod: self.config.runPeriod
+        use_KLUB_method: False
+        muon_id_branch: Muon_isPFcand # Muon_mediumId here we want normally all PF muons
+        ignore_if_no_muon_branches: False
+        use_corrected_met: True
+        met_smear_tag: "tes_electron_xycorr"
+        met_smear_tag_data: "_xycorr" # on data only XY corrections are applied to MET, there is no TES or electron S&S      
+METNoMuRawRDF:
+    name: METNoMuRDF
+    path: Tools.Tools.HHLepton
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        runPeriod: self.config.runPeriod
+        use_KLUB_method: False
+        muon_id_branch: Muon_isPFcand # Muon_mediumId
+        ignore_if_no_muon_branches: False
+        use_corrected_met: False
+        met_smear_tag: ""
+        met_smear_tag_data: ""
+
+
+####### Creating definitvive pairType (adding MET_pt cut to boostedTaus)
+# HHLeptonPairTypeMETCutRDF:
+#     name: HHLeptonPairTypeMETCutRDF
+#     path: Tools.Tools.HHLepton
+#     parameters:
+#         isMC: self.dataset.process.isMC
+#         year: self.config.year
+#         pairType_filter: not self.dataset.process.isSignal
+#         met_smear_tag_data: "_xycorr" # on data only XY corrections are applied to MET, there is no TES or electron S&S
+#         met_smear_tag: "tes_electron_xycorr"
+#         useBoostedTaus: self.dataset.process.isMC or not self.dataset.has_tag("dataNoBoostedTaus") # don't forget to change this also in hhlepton
+#         METVariableForCut: METNoMu_KLUB # change here for METNoMu
+
+# KLUBMETtrigSFRDF:
+#     name: KLUBMETtrigSFRDF
+#     path: Tools.Tools.Htt_trigSF
+#     parameters:
+#         year: self.config.year
+#         isMC: self.dataset.process.isMC
+#         runPeriod: self.config.runPeriod
+#         met_smear_tag: "tes_electron_xycorr"
+
+
+# HHLeptonPairTypeMETCutRDF:
+#     name: HHLeptonPairTypeMETCutRDF
+#     path: Tools.Tools.HHLepton
+#     parameters:
+#         isMC: self.dataset.process.isMC
+#         year: self.config.year
+#         pairType_filter: not self.dataset.process.isSignal
+#         met_smear_tag_data: "_xycorr" # on data only XY corrections are applied to MET, there is no TES or electron S&S
+#         met_smear_tag: "tes_electron_xycorr"
+#         useBoostedTaus: self.dataset.process.isMC or not self.dataset.has_tag("dataNoBoostedTaus") # don't forget to change this also in hhlepton
+#         METVariableForCut: METNoMu_KLUB # change here for METNoMu
+
+
+
+# #### HHJets
+# hhjets:
+#     name: HHJetsRDF
+#     path: Tools.Tools.HHJets
+#     parameters:
+#         year: self.config.year
+#         isMC: self.dataset.process.isMC
+#         isUL: self.dataset.has_tag('ul')
+#         met_smear_tag_data: "_xycorr" # on data only XY corrections are applied to MET, there is no TES or electron S&S
+#         met_smear_tag: "tes_electron_xycorr"
+#         #filter: not self.dataset.process.isSignal
+#         filter: False
+#         model_version: 2
+#         btag_wp: self.config.btag_algo_wps.medium
+#         fatjet_bbtag_wp: self.config.boosted_bb_tagging_wp
+#         doGenCutFlow: self.dataset.process.isSignal
+
+# hhjets_filter:
+#     name: PreprocessJetFilterRDF
+#     path: Tools.Tools.HHJets
+#     parameters:
+#         year: self.config.year
+#         isMC: self.dataset.process.isMC
+#         enable: not self.dataset.process.isSignal
+
+jet_resolution_data: # compute jet_pt_resolution for data (needed for KinFit)
+    name: jetResolutionRDF
+    path: Corrections.JME.smearing
+    parameters:
+        year: self.config.year
+        runPeriod: self.config.runPeriod
+        isMC: self.dataset.process.isMC
+        isUL: self.dataset.has_tag('ul')
+
+bjet1var:
+    name: HHJetsVarRDF
+    path: Tools.Tools.HHJets
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        variables_withSyst: [pt, mass]
+        variables_withoutSyst: [eta, phi, btagDeepFlavB, btagDeepFlavCvL, btagDeepFlavCvB, btagDeepFlavQG] # hhbtag
+        variables_MConly: [hadronFlavour]
+        add_jet_resolution: True # needed by HHKinFit
+        index: tag_JetIdx
+        input_prefix: Jet
+        output_prefix: tag_jet
+fatjetvar:
+    name: HHJetsVarRDF
+    path: Tools.Tools.HHJets
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        variables_withSyst: [pt, mass]
+        variables_withoutSyst: [eta, phi, msoftdrop, particleNetLegacy_Xbb, particleNetLegacy_QCD, particleNet_massCorr, particleNetLegacy_mass, particleNetWithMass_TvsQCD, particleNetWithMass_WvsQCD, particleNetWithMass_ZvsQCD, particleNet_XteVsQCD, particleNet_XtmVsQCD, particleNet_XttVsQCD, tau1, tau2, tau3, nConstituents]
+        variables_MConly: [hadronFlavour]
+        index: probe_FatJetIdx
+        input_prefix: FatJet
+        output_prefix: probe_fatjet
+fatjetvar: # for compatibility with framweork
+    name: HHJetsVarRDF
+    path: Tools.Tools.HHJets
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        variables_withSyst: [pt, mass]
+        variables_withoutSyst: [eta, phi, msoftdrop]
+        variables_MConly: []
+        index: probe_FatJetIdx
+        input_prefix: FatJet
+        output_prefix: fatjet
+
+extraJetVar:
+    name: ExtraJetInformationRDF
+    path: Tools.Tools.HHJets
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        btag_wp: self.config.btag_algo_wps.medium
+
+###################### 
+
+ttbarTagProbeBTCand:
+    name: boostedTauTTbarBoostedTauCandRDF
+    path: Tools.Tools.boostedTauTTbar
+    parameters:
+        isMC: self.dataset.process.isMC
+        year: self.config.year
+        runEra: self.dataset.runEra
+
+# # Here we compute a second time the JEC variations for the selected bjets. We could probably reuse the already-computed ones in jec_jet_corrections in some way, should be identitcal
+# jecb1:
+#     name: jecProviderRDF
+#     path: Corrections.JME.jec
+#     parameters:
+#         year: self.config.year
+#         isMC: self.dataset.process.isMC
+#         isUL: self.dataset.has_tag('ul')
+#         pt: bjet1_pt_nom
+#         eta: bjet1_eta
+#         mass: bjet1_mass_nom
+        
+# jecb2:
+#     name: jecProviderRDF
+#     path: Corrections.JME.jec
+#     parameters:
+#         year: self.config.year
+#         isMC: self.dataset.process.isMC
+#         isUL: self.dataset.has_tag('ul')
+#         pt: bjet2_pt_nom
+#         eta: bjet2_eta
+#         mass: bjet2_mass_nom
+        
+# # same jec variations for fatjet as for AK4
+# jecfatjet:
+#     name: jecProviderRDF
+#     path: Corrections.JME.jec
+#     parameters:
+#         year: self.config.year
+#         isMC: self.dataset.process.isMC
+#         isUL: self.dataset.has_tag('ul')
+#         pt: fatjet_pt_nom
+#         eta: fatjet_eta
+#         mass: fatjet_mass_nom
+        
+# FatJet X->bb tagging scale factors
+# AK8GenRDF:
+#     name: AK8GenRDF
+#     path: Tools.Tools.gen_information
+#     parameters:
+#         year: self.config.year
+#         isMC: self.dataset.process.isMC
+
+# FatJetParticleNetSFProducer:
+#     name: FatJetParticleNetSFProducerRDF
+#     path: Tools.Tools.fatjet_pnet_sf
+#     parameters:
+#         year: self.config.year
+#         runPeriod: self.config.runPeriod
+#         isMC: self.dataset.process.isMC
+#         dataset: self.dataset.name
+#         fatjet_bb_type: self.dataset.process.get_aux("fatjet_bb_type")
+
+# trigSF:
+#     name: Htt_trigSFRDF
+#     path: Tools.Tools.Htt_trigSF
+#     parameters:
+#         year: self.config.year
+#         isMC: self.dataset.process.isMC
+#         isUL: self.dataset.has_tag('ul')
+#         # only compute systematic for trigger SFs in case we are in "nominal" (we don't apply trigger SFs variations on top of JEC for example)
+#         computeSystematics_PY: not systematic
+#         ispreVFP: self.config.get_aux('ispreVFP', False)
+#         met_smear_tag_data: "_xycorr" # on data only XY corrections are applied to MET, there is no TES or electron S&S
+#         met_smear_tag: "tes_electron_xycorr"
+
+# # Computes ['PUjetID_SF', 'PUjetID_SF_up', 'PUjetID_SF_down']
+# PUjetID_SF:
+#     name: PUjetID_SFRDF
+#     path: Corrections.JME.PUjetID_SF
+#     parameters:
+#         year: self.config.year
+#         isMC: self.dataset.process.isMC
+#         isUL: self.dataset.has_tag('ul')
+#         ispreVFP: self.config.get_aux('ispreVFP', False)
+#         lep_pt: "{dau1_pt{lep_syst}, dau2_pt{lep_syst}}"
+#         lep_eta: "{dau1_eta, dau2_eta}"
+#         lep_phi: "{dau1_phi, dau2_phi}"
+#         lep_mass: "{dau1_mass{lep_syst}, dau2_mass{lep_syst}}"
+
+# muSF:
+#     name: muSFRDF
+#     path: Corrections.MUO.muCorrections
+#     parameters:
+#         isMC: self.dataset.process.isMC
+#         year: self.config.year
+#         isUL: self.dataset.has_tag('ul')
+#         runPeriod: self.config.runPeriod
+#         wps: ["tight_id", "tight_reliso"]
+
+# eleSF:
+#     name: eleSFRDF
+#     path: Corrections.EGM.eleCorrections
+#     parameters:
+#         isMC: self.dataset.process.isMC
+#         year: self.config.year
+#         isUL: self.dataset.has_tag('ul')
+#         runPeriod: self.config.runPeriod
+#         wps: [wp80iso, Loose, RecoAbove20] # wp80iso for HPSTaus electrons, Loose cut-based for boostedTaus-electrons, Reco for everyone
+
+# Combine electron, muon and tau scale factors. Produces idAndIsoAndFakeSF branches
+# idAndIsoSF:
+#     name: dauIdIsoSFRDF
+#     path: Tools.Tools.dauIdIso
+#     parameters:
+#         isMC: self.dataset.process.isMC
+#         year: self.config.year
+#         runPeriod: self.config.runPeriod
+#         computeSystematics_PY: not systematic
+#         # muon_iso_syst_directions: ["_syst_up", "_syst_down"] # syst actually includes stat as well....
+#         # muon_id_syst_directions: ["_syst_up", "_syst_down"]
+#         tau_vsjet_pt_syst_directions: "all"
+#         tau_vsjet_dm_syst_directions: "all"
+
+
+# ["central", # BTV uncertainties
+#             "down_cferr1", "down_cferr2", "down_hf", "down_hfstats1", "down_hfstats2",  "down_lf", "down_lfstats1", "down_lfstats2", 
+#             "up_cferr1", "up_cferr2", "up_hf", "up_hfstats1", "up_hfstats2",  "up_lf", "up_lfstats1", "up_lfstats2", 
+#             # SFs to be applied on top of the JES variations (reduced set of 11 uncertainties)
+#             "down_jesAbsolute", "down_jesFlavorQCD", "down_jesAbsolute_{year}", "down_jesBBEC1", "down_jesBBEC1_{year}", "down_jesEC2", "down_jesEC2_{year}", "down_jesHF", "down_jesHF_{year}", "down_jesRelativeBal", "down_jesRelativeSample", "down_jesRelativeSample_{year}",
+#             "up_jesAbsolute", "up_jesFlavorQCD", "up_jesAbsolute_{year}", "up_jesBBEC1", "up_jesBBEC1_{year}", "up_jesEC2", "up_jesEC2_{year}", "up_jesHF", "up_jesHF_{year}", "up_jesRelativeBal", "up_jesRelativeSample", "up_jesRelativeSample_{year}",
+#             # one total uncertainty for JES
+#             "up_jes", "down_jes"] 
+# btag:
+#     name: btag_SFRDF
+#     path: Corrections.BTV.btag_SF
+#     parameters:
+#         isMC: self.dataset.process.isMC
+#         year: self.config.year
+#         isUL: self.dataset.has_tag('ul')
+#         ispreVFP: self.config.get_aux('ispreVFP', False)
+#         # NB: the >- is YAML syntax for multiline string
+#         reshape_uncertainties_PY: >-
+#             ["down_jesAbsolute", "down_jesFlavorQCD", "down_jesAbsolute_{year}", "down_jesBBEC1", "down_jesBBEC1_{year}", "down_jesEC2", "down_jesEC2_{year}", "down_jesHF", "down_jesHF_{year}", "down_jesRelativeBal", "down_jesRelativeSample", "down_jesRelativeSample_{year}",
+#             "up_jesAbsolute", "up_jesFlavorQCD", "up_jesAbsolute_{year}", "up_jesBBEC1", "up_jesBBEC1_{year}", "up_jesEC2", "up_jesEC2_{year}", "up_jesHF", "up_jesHF_{year}", "up_jesRelativeBal", "up_jesRelativeSample", "up_jesRelativeSample_{year}",
+#             "up_jes", "down_jes"] if "jec" in str(systematic) 
+#             else 
+#             ["central"] if systematic
+#             else
+#             ["central", 
+#             "down_cferr1", "down_cferr2", "down_hf", "down_hfstats1", "down_hfstats2",  "down_lf", "down_lfstats1", "down_lfstats2", 
+#             "up_cferr1", "up_cferr2", "up_hf", "up_hfstats1", "up_hfstats2",  "up_lf", "up_lfstats1", "up_lfstats2"]
+#         lep_pt: "{dau1_pt{lep_syst}, dau2_pt{lep_syst}}"
+#         lep_eta: "{dau1_eta, dau2_eta}"
+#         lep_phi: "{dau1_phi, dau2_phi}"
+#         lep_mass: "{dau1_mass{lep_syst}, dau2_mass{lep_syst}}"
+
+hemIssueJets:
+    name: hemIssueJetRDF
+    path: Corrections.JME.HEM_issue
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+# hemIssueLeptons:
+#     name: hemIssueLeptonRDF
+#     path: Corrections.JME.HEM_issue
+#     parameters:
+#         year: self.config.year
+#         isMC: self.dataset.process.isMC
+
+puweightCor:
+    name: puWeightRDF
+    path: Corrections.LUM.puWeightCor
+    parameters:
+        isMC: self.dataset.process.isMC
+        year: self.config.year
+        runPeriod: self.config.runPeriod
+        isUL: self.dataset.has_tag('ul')
+
+###########
+svfit_ZZ:
+    name: SVFitRDF
+    path: Tools.Tools.svfit
+    parameters:
+        year: self.config.year
+        isMC: self.dataset.process.isMC
+        AnalysisType: self.config.get_aux('AnalysisType', False)
+        met_smear_tag: "tes_electron_xycorr"
+        met_smear_tag_data: "_xycorr" # on data only XY corrections are applied to MET, there is no TES or electron S&S
+        algo: FastMTT
+        
+
+
+#####################################" CATEGORIZATION"
+# hhjetsCategory:
+#     name: JetCategoryRDF
+#     path: Tools.Tools.HHJets
+#     parameters:
+#         year: self.config.year
+#         isMC: self.dataset.process.isMC
+#         btag_wp: self.config.btag_algo_wps.medium
+#         fatjet_bbtag_wp: self.config.boosted_bb_tagging_wp
+
+# filter jet category to avoid running kinfit & all for events that will fail categorization selection anyway
+# only relevant for categories that have only one jet category in them (ie not for DNN training for example)
+# JetCategoryFilter:
+#     name: JetCategoryFilterRDF
+#     path: Tools.Tools.HHJets
+#     parameters:
+#         year: self.config.year
+#         isMC: self.dataset.process.isMC
+#         jet_category: self.category.get_aux("jet_category")
+
+zz:
+    name: HHKinFitRDF
+    path: Tools.Tools.hh
+    parameters:
+        isMC: self.dataset.process.isMC
+        year: self.config.year
+        met_smear_tag: tes_electron_xycorr
+        met_smear_tag_data: "_xycorr" # on data only XY corrections are applied to MET, there is no TES or electron S&S
+        AnalysisType: self.config.get_aux('AnalysisType', False)
+
+zzvar:
+    name: HHVarRDF
+    path: Tools.Tools.hh
+    parameters:
+        isMC: self.dataset.process.isMC
+        year: self.config.year
+        met_smear_tag: tes_electron_xycorr
+        met_smear_tag_data: "_xycorr" # on data only XY corrections are applied to MET, there is no TES or electron S&S
+        AnalysisType: self.config.get_aux('AnalysisType', False)
+
+# zzdnninputs:
+#     name: HHDNNInputRDF
+#     path: Tools.Tools.HHDNN
+#     parameters:
+#         isMC: self.dataset.process.isMC
+#         year: self.config.year
+#         AnalysisType: self.config.get_aux('AnalysisType', False)
+#         btag_wps: self.config.btag_algo_wps
+#         cvl_wps: self.config.ctag_algo_wps.CvL
+#         cvb_wps: self.config.ctag_algo_wps.CvB
+#         met_smear_tag: tes_electron_xycorr
+#         met_smear_tag_data: "_xycorr" # on data only XY corrections are applied to MET, there is no TES or electron S&S
+#         feature_file: src/cms_runII_dnn_models/models/arc_checks/zz_bbtt/2024-11-16/all_features.txt

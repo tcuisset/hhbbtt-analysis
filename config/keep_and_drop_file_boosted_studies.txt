@@ -1,0 +1,116 @@
+# keep_and_drop_file for PreprocessRDF keeping most branches (for special studies)
+drop HLT.*
+# Muon triggers
+keep HLT_IsoTkMu.*
+keep HLT_IsoMu.*
+# noniso muon
+keep HLT_.*Mu50.*
+keep HLT_.*Mu100.*
+
+# Electron triggers
+keep HLT_Ele25_eta2p1_WPTight_Gsf
+keep HLT_Ele32_WPTight_Gsf.*
+keep HLT_Ele24_eta2p1_.*
+# noniso electron
+keep HLT_Ele115_CaloIdVT_GsfTrkIdT
+keep HLT_Photon175
+keep HLT_Photon200
+keep HLT_Ele45_CaloIdVT_GsfTrkIdT_PFJet200_PFJet50
+keep HLT_Ele50_CaloIdVT_GsfTrkIdT_PFJet165
+
+# Tau triggers
+keep HLT_Double.*PFTau.*
+#singleTau
+keep HLT_MediumChargedIsoPFTau180HighPtRelaxedIso*
+keep HLT_MediumChargedIsoPFTau50_Trk30_.*
+
+# Jet triggers
+keep HLT_AK8PFHT*
+keep HLT_AK8PFJet*
+keep HLT_PFJet*
+# MET/HT triggers
+keep HLT_PFHT.*
+#keep HLT_PFHT500_PFMET100_PFMHT100_IDTight
+keep HLT_.*PFMET120.*
+# MET triggers
+#keep HLT_PFMETNoMu120_PFMHTNoMu120_IDTight
+#keep HLT_MonoCentralPFJet80_PFMETNoMu120_PFMHTNoMu120_IDTight
+#keep HLT_PFMET120_PFMHT120_IDTight
+
+drop (n|)TrigObj.*
+
+
+drop L1.*
+keep L1PreFiringWeight.*
+drop HTXS.*
+drop LowPtElectron.*
+drop nLowPtElectron.*
+drop .*Photon.*
+drop Photon.*
+drop IsoTrack.*
+drop nIsoTrack.*
+
+
+drop (n|)OtherPV.*
+drop RefitPV.*
+drop SoftActivityJet.*
+drop nSoftActivityJet
+drop FsrPhoton.*
+drop nFsrPhoton
+drop GenDressedLepton.*
+drop nGenDressedLepton
+drop GenIsolatedPhoton.*
+drop nGenIsolatedPhoton
+drop GenProton.*
+drop nGenProton
+drop Proton.*
+drop nProton
+drop BeamSpot_.*
+drop (n|)CorrT1METJet.*
+
+
+
+
+drop Jet_btag.*
+keep Jet_btagDeepFlavB
+keep Jet_btagDeepFlavCvB
+keep Jet_btagDeepFlavCvL
+keep Jet_btagDeepFlavQG
+
+drop Jet_puIdDisc
+drop Jet_PNetRegPtRawCorr
+drop Jet_cRegCorr
+drop Jet_cRegRes
+
+
+## removing syst variations
+drop Jet_(pt|mass|jec_factor)_.*_(up|down)
+drop FatJet_(pt|mass|jec_factor)_.*_(up|down)
+drop jet_smear_factor_(up|down)
+
+
+drop Tau_rawIso
+drop Tau_.*DeepTau2017v2p5.*
+drop Tau_neutralIso
+drop Tau_LeadingMuonM 
+drop Tau_idDecayModeOldDMs
+drop Tau_qConfPNet
+drop Tau_rawIso.*
+drop Tau_probDM.*PNet
+drop Tau_leadTk.*
+drop Tau_puCorr
+drop Tau_rawPNetVS(mu|e)
+
+drop Tau_Leading(Electron|Muon).*
+drop Tau_(Sub|SubSub)Leading(Electron|Muon).*
+keep Tau_LeadingElectron_electronIdx
+keep Tau_Leading(Electron|Muon)CorrIso
+keep Tau_LeadingMuon_muonIdx
+keep Tau_(Sub|SubSub)LeadingMuon_.*Idx
+
+
+keep boostedTau_LeadingElectron_electronIdx
+keep boostedTau_LeadingMuon_muonIdx
+drop boostedTau_Leading(Electron|Muon)(delR|Pt|Phi|Eta|M)
+drop boostedTau_(Sub|SubSub)Leading(Electron|Muon).*
+keep boostedTau_(Sub|SubSub)LeadingMuon_.*Idx
