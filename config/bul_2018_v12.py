@@ -295,7 +295,8 @@ def get_common_datasets_v12(self):
                 "resolved_2b_HPSTau": 13,
                 "boosted" : 1,
                 "elliptical_cut": 20,
-                'boostedTau_CR': 1
+                'boostedTau_CR': 1,
+                "ttbar_CR":30
             },
             # scaling=(0.96639, 0.00863), # temporaily disabled until we compute our ou SF
             #secondary_dataset="tt_dl_aux",
@@ -304,7 +305,7 @@ def get_common_datasets_v12(self):
             categorization_batching={"resolved_2b_HPSTau": 8},
             preplot_htcondor_workflow_params={"resolved_1b_HPSTau":{"request_cpus":8}, "resolved_2b_HPSTau":{"request_cpus":8}},
             prefix="eos.grif.fr//",
-            tags=["ul", "nanoV10", "bul", "limited", "limitedBoostedTau"]),
+            tags=["ul", "nanoV10", "bul", "limited", "veryLimited", "limitedBoostedTau"]),
         Dataset("tt_sl",
             folder=p + "TTToSemiLeptonic",
             process=self.processes.get("tt_sl"),
@@ -319,6 +320,7 @@ def get_common_datasets_v12(self):
                 "boosted" : 1,
                 "elliptical_cut": 40,
                 "boostedTau_CR": 5,
+                "ttbar_CR":10,
             },
             # scaling=(0.96639, 0.00863), # temporaily disabled until we compute our ou SF
             #secondary_dataset="tt_sl_aux",
@@ -327,7 +329,7 @@ def get_common_datasets_v12(self):
             categorization_batching={"": 10},
             preplot_htcondor_workflow_params={"resolved_1b_HPSTau":{"request_cpus":8}, "resolved_2b_HPSTau":{"request_cpus":8}},
             prefix="eos.grif.fr//",
-            tags=["ul", "nanoV10", "bul", "limited", "limitedBoostedTau"]),
+            tags=["ul", "nanoV10", "bul", "limited", "veryLimited", "limitedBoostedTau"]),
         Dataset("tt_fh",
             folder=p + "TTToHadronic",
             process=self.processes.get("tt_fh"),
@@ -335,10 +337,10 @@ def get_common_datasets_v12(self):
             # scaling=(0.96639, 0.00863), # temporaily disabled until we compute our ou SF
             #secondary_dataset="tt_fh_aux",
             categorization_merging={'baseline_resolved_nobtag':2, 'baseline_ultraskim':2, 'boosted_bb_boostedTau': 5, 'boosted_bb_HPSTau': 5, 'resolved_1b_HPSTau': 23, 'resolved_2b_HPSTau': 13, 'base': 48, 'EC90_CR': 48, "_sr":45, "DNNtraining":35, "crossTrigger_debug":45, 'boostedTau_CR': 2},
-            merging={"resolved_1b_HPSTau":10, "resolved_2b_HPSTau":6},
+            merging={"resolved_1b_HPSTau":10, "resolved_2b_HPSTau":6, "ttbar_CR":3},
             preplot_htcondor_workflow_params={"resolved_1b_HPSTau":{"request_cpus":8}, "resolved_2b_HPSTau":{"request_cpus":8}},
             prefix="eos.grif.fr//",
-            tags=["ul", "nanoV10", "bul", "limitedBoostedTau"]),
+            tags=["ul", "nanoV10", "bul", "limited", "limitedBoostedTau"]),
 
         # TW
         Dataset("st_tw_antitop",
@@ -350,7 +352,7 @@ def get_common_datasets_v12(self):
             categorization_batching={"resolved_2b" : 22, "resolved_1b" : 11},
             preplot_htcondor_workflow_params={"resolved_1b_HPSTau":{"request_cpus":8}, "resolved_2b_HPSTau":{"request_cpus":8}},
             prefix="eos.grif.fr//",
-            tags=["ul", "nanoV10", "bul"]),
+            tags=["ul", "nanoV10", "bul", "limited"]),
         Dataset("st_tw_top",
             folder=p + "ST_tW_top_5f_InclusiveDecays",
             process=self.processes.get("tw"),
@@ -360,7 +362,7 @@ def get_common_datasets_v12(self):
             categorization_batching={"resolved_2b" : 22, "resolved_1b" : 11},
             preplot_htcondor_workflow_params={"resolved_1b_HPSTau":{"request_cpus":8}, "resolved_2b_HPSTau":{"request_cpus":8}},
             prefix="eos.grif.fr//",
-            tags=["ul", "nanoV10", "bul"]),
+            tags=["ul", "nanoV10", "bul", "limited"]),
 
         # singleT
         Dataset("st_antitop",
