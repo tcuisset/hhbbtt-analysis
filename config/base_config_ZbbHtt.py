@@ -25,8 +25,17 @@ class ConfigZbbHtt(BaseConfig):
         #     ),
         # )
     
-    def get_dnn_config(self, category, isResonant:bool):
+    def get_dnn_config(self, category, isResonant:bool, new=False):
         """ Returns the DNN config for the given category. """
+        if new:
+            return DotDict(
+                model_path="/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework9/studies/dnn/retrain_boostedTau/model_boostedTau_MLP_ZbbHtt_v1.onnx",
+                #model_folder="/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework/nanoaod_base_analysis/data/cmssw/CMSSW_12_3_0_pre6/src/cms_runII_dnn_models/models/arc_checks/zz_bbtt/2024-05-10/Resbbtt-0/",
+                resonant_masses=resonant_masses_ZH,
+                out_branch="dnn_ZH_retrainedBoosted_{mass}",
+                # systematics=["tes", "jer", "jec"]
+                output_branch_type=category.get_aux("dnn_output_branch_type_resonant", float)
+            )
         if isResonant:
             return DotDict(
                 model_folder="/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/frameworkJobs/nanoaod_base_analysis/data/cmssw/CMSSW_12_3_0_pre6/src/cms_runII_dnn_models/models/arc_checks/zz_bbtt/2025_01_09/ResZbbHtt-0/",
@@ -203,6 +212,8 @@ class ConfigZbbHtt(BaseConfig):
         elif feature.has_tag("dnn"):
             if feature.has_tag("dnn_nonres"):
                 path = "/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework/studies/dnn/binning_optim_ZbbHtt_SM.json"
+            elif feature.has_tag("dnn_res_retrained"):
+                path = "/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework/studies/dnn/binning_optim_ZbbHtt_res_retrained.json"
             elif feature.has_tag("dnn_res"):
                 path = "/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework/studies/dnn/binning_optim_ZbbHtt_res.json"
             else: raise ValueError(feature)

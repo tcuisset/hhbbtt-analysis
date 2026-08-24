@@ -35,8 +35,17 @@ class Config(BaseConfig):
         #     ),
         # )
     
-    def get_dnn_config(self, category, isResonant:bool):
+    def get_dnn_config(self, category, isResonant:bool, new:bool=False):
         """ Returns the DNN config for the given category. """
+        if new:
+            return DotDict(
+                model_path="/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework9/studies/dnn/retrain_boostedTau/model_boostedTau_MLP_v1.onnx",
+                #model_folder="/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework/nanoaod_base_analysis/data/cmssw/CMSSW_12_3_0_pre6/src/cms_runII_dnn_models/models/arc_checks/zz_bbtt/2024-05-10/Resbbtt-0/",
+                resonant_masses=res_mass_ZZ,
+                out_branch="dnn_ZZ_retrainedBoosted_{mass}",
+                # systematics=["tes", "jer", "jec"]
+                output_branch_type=category.get_aux("dnn_output_branch_type_resonant", float)
+            )
         if isResonant:
             return DotDict(
                 model_folder="/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/frameworkJobs/nanoaod_base_analysis/data/cmssw/CMSSW_12_3_0_pre6/src/cms_runII_dnn_models/models/arc_checks/zz_bbtt/2025_01_09/ResZZbbtt-0/",
@@ -238,6 +247,8 @@ class Config(BaseConfig):
         elif feature.has_tag("dnn"):
             if feature.has_tag("dnn_nonres"):
                 path = "/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework/studies/dnn/binning_optim_ZZ_SM.json"
+            elif feature.has_tag("dnn_res_retrained"):
+                path = "/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework/studies/dnn/binning_optim_ZZ_res_retrained.json"
             elif feature.has_tag("dnn_res"):
                 path = "/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework/studies/dnn/binning_optim_ZZ_res.json"
             else: raise ValueError(feature)
@@ -496,6 +507,10 @@ class Config(BaseConfig):
                 systematics=self.all_systs, no_save_bin_yields=True, resonant_mass=mass, dnn_clamp_values=True, mass=mass)
             for mass in res_mass_ZZ for nbins in [500]],
 
+            *[Feature(f"dnn_ZZ_retrainedBoosted_{nbins}b_M{mass}", f"dnn_ZZ_retrainedBoosted_{mass}", binning=(nbins, 0, 1+sys.float_info.epsilon), tags=["dnn", "dnn_extra", "dnn_res", "blind", "dnn_res_retrained", f"dnn_res_retrained_M{mass}", f"dnn_res_retrained_{nbins}b", "cards"] + (["dnn_limited"] if mass in res_mass_ZZ_limited else []),
+                x_title=Label(f"PNN retrained ZZ {mass} GeV" if mass < 1000 else f"PNN retrained ZZ {mass/1000:g} TeV"), no_save_bin_yields=True, mass=mass,
+                systematics=self.all_systs, resonant_mass=mass, dnn_clamp_values=True)
+            for mass in res_mass_ZZ for nbins in [10, 100]],
         ]
         return base_features + ObjectCollection(zz_features)
 
