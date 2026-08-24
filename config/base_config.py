@@ -414,6 +414,20 @@ class BaseConfig(cmt_config):
                                 "pairType == 0 ? dau1_pt <  26 : (pairType == 1 ? dau1_pt<33 : false)", # 2018 etau only (other channels should check)
                                 "dau2_idDeepTau2017v2p1VSe >= 6 "
                         ], op="and")))
+                regions.append(Category("_".join([channel.name, "evenEvents", qcd_key]), # etau_evenEvents_os_iso for example
+                    label=Label(", ".join([channel.label.root, "event events", region_names[ikey]])),
+                    selection=jrs([
+                        channel.selection,
+                        " event % 2 == 0",
+                        jrs(selection[qcd_key][channel.name], op="and"),
+                    ], op="and")))
+                regions.append(Category("_".join([channel.name, "oddEvents", qcd_key]), 
+                    label=Label(", ".join([channel.label.root, "odd events", region_names[ikey]])),
+                    selection=jrs([
+                        channel.selection,
+                        " event % 2 != 0",
+                        jrs(selection[qcd_key][channel.name], op="and"),
+                    ], op="and")))
         
         # trying inverting both boostedTau scores for boostedTau tautau inviso (tautau only)
         boostedTau_dau12_doubleInversion_loosenedIso = [ # for boostedTaus :  VLooseQCD <= dau1 < LooseWisc && VLooseQCD <= dau2 < LooseWisc.           For HPS same as usual
