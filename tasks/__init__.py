@@ -5,5 +5,4 @@ from tasks.llr_counting import *
 from tasks.llr_plotting import *
 from tasks.combine import *
 from tasks.stitching import *
-from tasks.performance_test import *
 from tasks.plotting_zzzh import *
