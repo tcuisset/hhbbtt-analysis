@@ -1,5 +1,7 @@
 # This configuration is used for PreProcess step but combines also computation of variables done at Categorization
 # done for studies only !! 
+############### check pairType_filter
+################ check isMC on gen_* modules
 
 lumifilter:
     name: lumiFilterRDF
@@ -29,20 +31,23 @@ gen_jets:
     name: GenJetsRDF
     path: Tools.Tools.gen_information
     parameters:
-        isMC: self.dataset.process.isMC and self.dataset.process.isSignal
+        # isMC: self.dataset.process.isMC and self.dataset.process.isSignal
+        isMC: self.dataset.process.isMC 
 
 gen_leptons:
     name: GenLeptonsRDF
     path: Tools.Tools.gen_information
     parameters:
-        isMC: self.dataset.process.isMC and self.dataset.process.isSignal
+        # isMC: self.dataset.process.isMC and self.dataset.process.isSignal
+        isMC: self.dataset.process.isMC 
 
 gen_variables:
     name: GenVariablesRDF
     path: Tools.Tools.gen_information
     parameters:
         isMC: self.dataset.process.isMC
-        enable_extra_gen: self.dataset.process.isMC and self.dataset.process.isSignal
+        # enable_extra_gen: self.dataset.process.isMC and self.dataset.process.isSignal
+        enable_extra_gen: self.dataset.process.isMC
         dataset_name: self.dataset.name
 
 
@@ -126,7 +131,8 @@ hhlepton:
         boostedTau_VsE_threshold: 0 # not used
         boostedTau_VsJet_threshold: self.config.deepboostedtau.vsjet.VVLooseForPreprocess # something very loose here for QCD estimation
         #boostedTau_VsJet_threshold: 0.85 # raw score threshold, as used by Wisconsin analysis (quite loose)
-        pairType_filter: not self.dataset.process.isSignal
+        # pairType_filter: not self.dataset.process.isSignal
+        pairType_filter: False
 
 # TODO maybe we also want to keep the uncorrected tau variables ?
 hhleptonVar:
@@ -277,7 +283,8 @@ HHLeptonPairTypeMETCutRDF:
     parameters:
         isMC: self.dataset.process.isMC
         year: self.config.year
-        pairType_filter: not self.dataset.process.isSignal
+        # pairType_filter: not self.dataset.process.isSignal
+        pairType_filter: False
         met_smear_tag_data: "_xycorr" # on data only XY corrections are applied to MET, there is no TES or electron S&S
         met_smear_tag: "tes_electron_xycorr"
         useBoostedTaus: self.dataset.process.isMC or not self.dataset.has_tag("dataNoBoostedTaus") # don't forget to change this also in hhlepton
@@ -356,7 +363,8 @@ hhjets_filter:
     parameters:
         year: self.config.year
         isMC: self.dataset.process.isMC
-        enable: not self.dataset.process.isSignal
+        # enable: not self.dataset.process.isSignal
+        enable: False
 
 jet_resolution_data: # compute jet_pt_resolution for data (needed for KinFit)
     name: jetResolutionRDF

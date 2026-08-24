@@ -13,13 +13,13 @@ hhjetsCategory:
 
 # filter jet category to avoid running kinfit & all for events that will fail categorization selection anyway
 # only relevant for categories that have only one jet category in them (ie not for DNN training for example)
-JetCategoryFilter:
-    name: JetCategoryFilterRDF
-    path: Tools.Tools.HHJets
-    parameters:
-        year: self.config.year
-        isMC: self.dataset.process.isMC
-        jet_category: self.category.get_aux("jet_category")
+# JetCategoryFilter:
+#     name: JetCategoryFilterRDF
+#     path: Tools.Tools.HHJets
+#     parameters:
+#         year: self.config.year
+#         isMC: self.dataset.process.isMC
+#         jet_category: self.category.get_aux("jet_category")
 
 zz:
     name: HHKinFitRDF
