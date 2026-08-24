@@ -1,0 +1,25 @@
+Universe       = vanilla
+Executable     = condor_starter.sh
+#Arguments      = 
+
+input   = /dev/null
+output = /dev/null
+error = /dev/null
+# output  = condor-\$(Cluster).out
+# error   = condor-\$(Cluster).err
+
+getenv = true
+environment = "T3_MACHINE=$(T3Machine)"
+
+requirements = (Machine == "llrgrwn$(T3Machine).in2p3.fr")
+
+batch_name = TestHHBtag
+
+priority=100
+request_cpus = 1
+T3queue=short
+WNTag=el9
+request_memory=3G
+
+include : /opt/exp_soft/cms/t3/t3queue |
+Queue

@@ -32,6 +32,14 @@ law run PreprocessRDFWrapper --version prod_250315 --category-name base_selectio
  --PreprocessRDF-custom-condor-tag 'include : /opt/exp_soft/cms/t3/t3queue |,priority=-10,T3queue=long,WNTag=el9,request_memory=5G,+SingularityCmd = "/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework/el7_container"' \
   --PreprocessRDF-retries 0 --PreprocessRDF-parallel-jobs 150 --workers 40 --PreprocessRDF-tasks-per-job 1
 
+# prod_250315_fixNaN
+law run PreprocessRDFWrapper --version prod_250315_fixNaN --category-name base_selection --config-name bul_${YEAR}_ZZ_v12 \
+ --skip-dataset-tags data,nonDefault --PreprocessRDF-modules-file modulesrdf \
+ --PreprocessRDF-keep-and-drop-file keep_and_drop_file_preproc_light --systematic-names central,jec_1,jec_2,jec_3,jec_4,jec_5,jec_6,jec_7,jec_8,jec_9,jec_10,jec_11,jer,tes,met_unclustered,ele_scale,ele_resolution \
+  --PreprocessRDF-workflow htcondor --PreprocessRDF-htcondor-scheduler llrt3condor.in2p3.fr  --PreprocessRDF-poll-interval 15 --split-syst-group 1 \
+ --PreprocessRDF-custom-condor-tag 'include : /opt/exp_soft/cms/t3/t3queue |,priority=-10,T3queue=long,WNTag=el9,request_memory=3G' \
+  --PreprocessRDF-retries 0 --PreprocessRDF-parallel-jobs 150 --workers 40 --PreprocessRDF-tasks-per-job 3
+
 # data
 law run PreprocessRDFWrapper --version prod_250315 --category-name base_selection --config-name bul_${YEAR}_ZZ_v12 \
  --dataset-tags data --PreprocessRDF-modules-file modulesrdf \
@@ -246,7 +254,28 @@ law run FeaturePlotWrapper --version prod_250315_qcdCR --FeatureHistogram-versio
 #  --FeaturePlot-do-qcd False  --FeaturePlot-save-png --FeaturePlot-normalize-signals --FeaturePlot-stack --FeaturePlot-hide-data False \
 #    --workers 5
 
-########## datacards
+
+law run FeaturePlotWrapper --version prod_250315 --FeatureHistogram-version prod_250315 --PrePlot-version prod_250315  --MergeCategorizationStats-version prod_241024 --config-name bul_${YEAR}_ZZ_v12 \
+ --category-names ZZ_EC90_boosted_bb_boostedTau,ZZ_EC90_boosted_bb_HPSTau,ZZ_EC90_resolved_2b_HPSTau,ZZ_EC90_resolved_1b_HPSTau --region-names etau_os_iso,mutau_os_iso,tautau_os_iso \
+ --FeaturePlot-feature-tags dnn_nonres --FeaturePlot-skip-feature-tags dnn_extra --FeaturePlot-skip-dataset-tags resOnly,resSignal  --FeaturePlot-process-group-name zz \
+ --FeaturePlot-do-qcd  --FeaturePlot-save-png --FeaturePlot-blinded --FeaturePlot-merge-bins --FeaturePlot-merge-bins-signal zz_sl_signal --FeaturePlot-equal-bin-width True --FeaturePlot-normalize-signals False --FeaturePlot-stack --FeaturePlot-hide-data False --FeaturePlot-log-y \
+   --workers 5
+  
+
+law run FeaturePlotWrapper --version prod_250315 --FeatureHistogram-version prod_250315 --PrePlot-version prod_250315  --MergeCategorizationStats-version prod_241024 --config-name bul_${YEAR}_ZbbHtt_v12 \
+ --category-names ZbbHtt_OC90_boosted_bb_boostedTau,ZbbHtt_OC90_boosted_bb_HPSTau,ZbbHtt_OC90_resolved_1b_HPSTau,ZbbHtt_OC90_resolved_2b_HPSTau --region-names etau_os_iso,mutau_os_iso,tautau_os_iso \
+ --FeaturePlot-feature-tags dnn_nonres --FeaturePlot-skip-feature-tags dnn_extra --FeaturePlot-skip-dataset-tags resOnly,resSignal  --FeaturePlot-process-group-name plot \
+ --FeaturePlot-do-qcd  --FeaturePlot-save-png --FeaturePlot-blinded --FeaturePlot-merge-bins --FeaturePlot-merge-bins-signal zh_zbb_htt_signal --FeaturePlot-equal-bin-width True --FeaturePlot-normalize-signals False --FeaturePlot-stack --FeaturePlot-hide-data False --FeaturePlot-log-y \
+   --workers 5
+law run FeaturePlotWrapper --version prod_250315 --FeatureHistogram-version prod_250315 --PrePlot-version prod_250315  --MergeCategorizationStats-version prod_241024 --config-name bul_${YEAR}_ZttHbb_v12 \
+ --category-names ZttHbb_OC90_boosted_bb_boostedTau,ZttHbb_OC90_boosted_bb_HPSTau,ZttHbb_OC90_resolved_1b_HPSTau,ZttHbb_OC90_resolved_2b_HPSTau --region-names etau_os_iso,mutau_os_iso,tautau_os_iso \
+ --FeaturePlot-feature-tags dnn_nonres --FeaturePlot-skip-feature-tags dnn_extra --FeaturePlot-skip-dataset-tags resOnly,resSignal  --FeaturePlot-process-group-name plot \
+ --FeaturePlot-do-qcd  --FeaturePlot-save-png --FeaturePlot-blinded --FeaturePlot-merge-bins --FeaturePlot-merge-bins-signal zh_ztt_hbb_signal --FeaturePlot-equal-bin-width True --FeaturePlot-normalize-signals False --FeaturePlot-stack --FeaturePlot-hide-data False --FeaturePlot-log-y \
+   --workers 5
+############################################################################################################################################################################################################################################################
+############################################################################################################################################################################ datacards
+##########################################################################################################################################################################################################################################
+###################################################### FeatureHistogram
 # non resonant
 # pilot (memory usgae=5.5G)
 law run FeatureHistogramWrapper --version prod_250315_nonResDatacards_v3 --MergePrePlot-version prod_250315 --PrePlot-version prod_250315 --PrePlot-no-run --MergeCategorizationStats-version prod_241024 --config-name bul_${YEAR}_ZZ_v12 \
@@ -277,21 +306,31 @@ law run FeatureHistogramWrapper --version prod_250315_nonResDatacards_v3 --Merge
   --FeatureHistogram-hide-data False --FeatureHistogram-do-qcd --FeatureHistogram-propagate-syst-qcd False --FeatureHistogram-from-merge-preplot  --workers 5 \
   --FeatureHistogram-process-group-name datacard_reduced --category-names ZttHbb_OC90_boosted_bb_boostedTau,ZttHbb_OC90_boosted_bb_HPSTau --workers 5
 
-
+############################################################### CreateDatacards
 # versions datacards : v6 : fixing templates varying down to 0
-law run CreateDatacardsWrapper --version prod_250315_nonResDatacards_v6 --FeaturePlot-version prod_250315_nonResDatacards_v4 --FeatureHistogramRebin-version prod_250315_nonResDatacards_v4 --FeatureHistogram-version prod_250315_nonResDatacards_v3 --config-name bul_${YEAR}_ZZ_v12  \
+# prod_250315_nonResDatacards_v7 : smoothing of some JEC templates + less bins in some regions
+law run CreateDatacardsWrapper --version prod_250315_nonResDatacards_v8 --FeaturePlot-version prod_250315_nonResDatacards_v8 --FeatureHistogramRebin-version prod_250315_nonResDatacards_v8 --FeatureHistogram-version prod_250315_nonResDatacards_v3 --config-name bul_${YEAR}_ZZ_v12  \
   --CreateDatacards-skip-dataset-tags resOnly,resSignal,nonDefault --FeatureHistogram-skip-dataset-tags resOnly,resSignal,nonDefault --CreateDatacards-feature-names dnn_ZZbbtt_500bv \
  --CreateDatacards-process-group-name datacard_zz  --category-names ZZ_EC90_boosted_bb_boostedTau,ZZ_EC90_boosted_bb_HPSTau,ZZ_EC90_resolved_2b_HPSTau,ZZ_EC90_resolved_1b_HPSTau --region-names etau_os_iso,mutau_os_iso,tautau_os_iso \
- --CreateDatacards-merge-bins --CreateDatacards-prune-shape-systs --CreateDatacards-prune-bad-qcd-systs  --CreateDatacards-hide-data True --CreateDatacards-do-qcd --CreateDatacards-propagate-syst-qcd False \
+ --CreateDatacards-merge-bins --CreateDatacards-prune-shape-systs --CreateDatacards-prune-bad-qcd-systs --CreateDatacards-smooth-templates  --CreateDatacards-hide-data True --CreateDatacards-do-qcd --CreateDatacards-propagate-syst-qcd False \
  --FeatureHistogramRebin-hide-data False --FeatureHistogram-hide-data False \
  --make-plots --FeaturePlot-feature-names dnn_ZZbbtt_500bv --FeaturePlot-skip-dataset-tags resOnly,resSignal,nonDefault --FeaturePlot-process-group-name datacard_zz \
  --FeaturePlot-merge-bins  --FeaturePlot-hide-data False  --FeaturePlot-blinded --FeaturePlot-do-qcd --FeaturePlot-stack --FeaturePlot-normalize-signals --FeaturePlot-equal-bin-width --FeaturePlot-save-png --FeaturePlot-log-y --workers 10
 
+# no smoothing
+# law run CreateDatacardsWrapper --version prod_250315_nonResDatacards_v7b_noSmooth --FeaturePlot-version prod_250315_nonResDatacards_v7b --FeatureHistogramRebin-version prod_250315_nonResDatacards_v7b --FeatureHistogram-version prod_250315_nonResDatacards_v3 --config-name bul_${YEAR}_ZZ_v12  \
+#   --CreateDatacards-skip-dataset-tags resOnly,resSignal,nonDefault --FeatureHistogram-skip-dataset-tags resOnly,resSignal,nonDefault --CreateDatacards-feature-names dnn_ZZbbtt_500bv \
+#  --CreateDatacards-process-group-name datacard_zz  --category-names ZZ_EC90_boosted_bb_boostedTau,ZZ_EC90_boosted_bb_HPSTau,ZZ_EC90_resolved_2b_HPSTau,ZZ_EC90_resolved_1b_HPSTau --region-names etau_os_iso,mutau_os_iso,tautau_os_iso \
+#  --CreateDatacards-merge-bins --CreateDatacards-prune-shape-systs --CreateDatacards-prune-bad-qcd-systs --CreateDatacards-smooth-templates False  --CreateDatacards-hide-data True --CreateDatacards-do-qcd --CreateDatacards-propagate-syst-qcd False \
+#  --FeatureHistogramRebin-hide-data False --FeatureHistogram-hide-data False
+
 # ZH
-law run CreateDatacardsWrapper --version prod_250315_nonResDatacards_v7 --FeaturePlot-version prod_250315_nonResDatacards_v4 --FeatureHistogramRebin-version prod_250315_nonResDatacards_v4 --FeatureHistogram-version prod_250315_nonResDatacards_v3 --config-name bul_${YEAR}_ZbbHtt_v12  \
+# --CreateDatacards-symmetrize-templates CMS_scale_j_FlavorQCD
+# --CreateDatacards-process-group-name datacard_reduced
+law run CreateDatacardsWrapper --version prod_250315_nonResDatacards_v8 --FeaturePlot-version prod_250315_nonResDatacards_v4 --FeatureHistogramRebin-version prod_250315_nonResDatacards_v4 --FeatureHistogram-version prod_250315_nonResDatacards_v3 --config-name bul_${YEAR}_ZbbHtt_v12  \
   --CreateDatacards-skip-dataset-tags resOnly,resSignal,nonDefault --FeatureHistogram-skip-dataset-tags resOnly,resSignal,nonDefault --CreateDatacards-feature-names dnn_ZHbbtt_500bv \
  --CreateDatacards-process-group-name datacard  --category-names ZbbHtt_OC90_boosted_bb_boostedTau,ZbbHtt_OC90_boosted_bb_HPSTau,ZbbHtt_OC90_resolved_1b_HPSTau,ZbbHtt_OC90_resolved_2b_HPSTau --region-names etau_os_iso,mutau_os_iso,tautau_os_iso \
- --CreateDatacards-merge-bins --CreateDatacards-prune-shape-systs --CreateDatacards-prune-bad-qcd-systs  --CreateDatacards-hide-data True --CreateDatacards-do-qcd --CreateDatacards-propagate-syst-qcd False \
+ --CreateDatacards-merge-bins --CreateDatacards-prune-shape-systs --CreateDatacards-prune-bad-qcd-systs --CreateDatacards-drop-secondary-signals 20  --CreateDatacards-hide-data True --CreateDatacards-do-qcd --CreateDatacards-propagate-syst-qcd False \
  --FeatureHistogramRebin-hide-data False --FeatureHistogram-hide-data False \
  --make-plots --FeaturePlot-feature-names dnn_ZHbbtt_500bv --FeaturePlot-skip-dataset-tags resOnly,resSignal,nonDefault --FeaturePlot-process-group-name datacard \
  --FeaturePlot-merge-bins  --FeaturePlot-hide-data False  --FeaturePlot-blinded --FeaturePlot-do-qcd --FeaturePlot-stack --FeaturePlot-normalize-signals --FeaturePlot-equal-bin-width --FeaturePlot-save-png --FeaturePlot-log-y --workers 10 \
@@ -329,16 +368,22 @@ law run CreateDatacards --version prod_250315_nonResDatacards_v6_test1 --Feature
 
 
 # versions :prod_250315_nonResDatacards_v1 accidentally named nonres but is resonant
-law run FeatureHistogramWrapper --version prod_250315_nonResDatacards_v1 --MergePrePlot-version prod_250315 --PrePlot-no-run --MergeCategorizationStats-version prod_241024 --config-name bul_${YEAR}_ZZ_v12 \
+# prod_250315_resDatacards_v3 is probably the same
+law run FeatureHistogramWrapper --version prod_250315_resDatacards_v3 --MergePrePlot-version prod_250315 --PrePlot-no-run --MergeCategorizationStats-version prod_241024 --config-name bul_${YEAR}_ZZ_v12 \
  --category-names ZZ_EC90_boosted_bb_boostedTau,ZZ_EC90_boosted_bb_HPSTau,ZZ_EC90_resolved_1b_HPSTau,ZZ_EC90_resolved_2b_HPSTau --region-names etau_os_iso,mutau_os_iso,tautau_os_iso \
  --FeatureHistogram-skip-dataset-tags nonResOnly,nonDefault --FeatureHistogram-feature-tags dnn_res --FeatureHistogram-skip-feature-tags dnn_extra --FeatureHistogram-process-group-name datacard_zz_res_reduced \
-  --FeatureHistogram-hide-data False --FeatureHistogram-do-qcd --FeatureHistogram-propagate-syst-qcd False --FeatureHistogram-from-merge-preplot  --workers 10
+  --FeatureHistogram-hide-data False --FeatureHistogram-do-qcd --FeatureHistogram-propagate-syst-qcd False --FeatureHistogram-from-merge-preplot  --workers 20
+
+law run FeatureHistogramWrapper --version prod_250315_resDatacards_v3 --MergePrePlot-version prod_250315 --PrePlot-no-run --MergeCategorizationStats-version prod_241024 --config-name bul_${YEAR}_ZbbHtt_v12 \
+ --category-names ZbbHtt_OC90_boosted_bb_boostedTau,ZbbHtt_OC90_boosted_bb_HPSTau,ZbbHtt_OC90_resolved_1b_HPSTau,ZbbHtt_OC90_resolved_2b_HPSTau --region-names etau_os_iso,mutau_os_iso,tautau_os_iso \
+ --FeatureHistogram-skip-dataset-tags nonResOnly,nonDefault --FeatureHistogram-feature-tags dnn_res --FeatureHistogram-skip-feature-tags dnn_extra --FeatureHistogram-process-group-name datacard_res_reduced \
+  --FeatureHistogram-hide-data False --FeatureHistogram-do-qcd --FeatureHistogram-propagate-syst-qcd False --FeatureHistogram-from-merge-preplot  --workers 5
+law run FeatureHistogramWrapper --version prod_250315_resDatacards_v3 --MergePrePlot-version prod_250315 --PrePlot-no-run --MergeCategorizationStats-version prod_241024 --config-name bul_${YEAR}_ZttHbb_v12 \
+ --category-names ZttHbb_OC90_boosted_bb_boostedTau,ZttHbb_OC90_boosted_bb_HPSTau,ZttHbb_OC90_resolved_1b_HPSTau,ZttHbb_OC90_resolved_2b_HPSTau --region-names etau_os_iso,mutau_os_iso,tautau_os_iso \
+ --FeatureHistogram-skip-dataset-tags nonResOnly,nonDefault --FeatureHistogram-feature-tags dnn_res --FeatureHistogram-skip-feature-tags dnn_extra --FeatureHistogram-process-group-name datacard_res_reduced \
+  --FeatureHistogram-hide-data False --FeatureHistogram-do-qcd --FeatureHistogram-propagate-syst-qcd False --FeatureHistogram-from-merge-preplot  --workers 5
 
 
-# law run FeatureHistogramWrapper --version prod_250117b_datacards_v4 --MergePrePlot-version prod_250117b --PrePlot-version prod_250117b --PrePlot-no-run --MergeCategorizationStats-version prod_241024 --config-name bul_${YEAR}_ZbbHtt_v12 \
-#  --category-names ZbbHtt_OC90_boosted_bb_boostedTau,ZbbHtt_OC90_boosted_bb_HPSTau,ZbbHtt_OC90_resolved_1b_HPSTau,ZbbHtt_OC90_resolved_2b_HPSTau  --region-names etau_os_iso,mutau_os_iso,tautau_os_iso \
-#  --FeatureHistogram-skip-dataset-tags nonResOnly --FeatureHistogram-feature-tags dnn --FeatureHistogram-process-group-name datacard_res_reduced \
-#   --FeatureHistogram-hide-data True --FeatureHistogram-do-qcd --FeatureHistogram-from-merge-preplot  --workers 2
 
 # for CATEGORY in ZZ_EC90_boosted_bb_boostedTau ZZ_EC90_boosted_bb_HPSTau ZZ_EC90_resolved_1b_HPSTau ZZ_EC90_resolved_2b_HPSTau; do
 # ./submit_condor.sh $(which law) run FeatureHistogramWrapper --version prod_250117b_datacards_v4 --MergePrePlot-version prod_250117b --PrePlot-version prod_250117b --PrePlot-no-run --MergeCategorizationStats-version prod_241024 --config-name bul_${YEAR}_ZZ_v12 --region-names etau_os_iso,mutau_os_iso,tautau_os_iso  --FeatureHistogram-skip-dataset-tags nonResOnly --FeatureHistogram-feature-tags dnn --FeatureHistogram-process-group-name datacard_zz_res_reduced   --FeatureHistogram-hide-data True --FeatureHistogram-do-qcd --FeatureHistogram-from-merge-preplot  --workers 8 --category-names $CATEGORY
@@ -354,34 +399,34 @@ law run FeatureHistogramWrapper --version prod_250315_nonResDatacards_v1 --Merge
 # FeatureHistogram should be run first as for some reason '--FeatureHistogram-dataset-names-after-skip NO_STR' does not work as it should
 
 # --CreateDatacards-prune-bad-qcd-systs
-law run CreateDatacardsResonantWrapper --version prod_250315_resDatacards_v1 --version-template prod_250315_resDatacards_v1/M__MASS__ --FeatureHistogramRebin-version prod_250315_nonResDatacards_v1 --FeatureHistogram-version prod_250315_nonResDatacards_v1 --config-name bul_${YEAR}_ZZ_v12  \
+law run CreateDatacardsResonantWrapper --version prod_250315_resDatacards_v3 --version-template prod_250315_resDatacards_v3/M__MASS__ --FeatureHistogramRebin-version prod_250315_resDatacards_v3 --FeatureHistogram-version prod_250315_resDatacards_v3 --config-name bul_${YEAR}_ZZ_v12  \
  --resonant-masses 200,210,220,230,240,250,260,270,280,300,320,350,360,400,450,500,550,600,650,700,750,800,850,900,1000,1100,1200,1300,1400,1500,1600,1700,1800,1900,2000,2200,2400,2500,2600,2800,3000,3500,4000,4500,5000 \
   --feature-names-template dnn_ZZbbtt_500bv_M__MASS__ --FeatureHistogram-feature-names NO_STR --FeatureHistogram-feature-tags dnn_res --FeatureHistogram-skip-feature-tags dnn_extra \
   --CreateDatacards-skip-dataset-tags nonResOnly,resSignal,nonDefault --dataset-names-after-skip-template GluGluToXToZZTo2B2Tau_M__MASS__ --FeatureHistogram-dataset-names-after-skip NO_STR --FeatureHistogram-skip-dataset-tags nonResOnly \
  --CreateDatacards-process-group-name datacard_zz_res_reduced  --category-names ZZ_EC90_boosted_bb_boostedTau,ZZ_EC90_boosted_bb_HPSTau,ZZ_EC90_resolved_2b_HPSTau,ZZ_EC90_resolved_1b_HPSTau --region-names etau_os_iso,mutau_os_iso,tautau_os_iso \
- --CreateDatacards-merge-bins --CreateDatacards-drop-secondary-signals 20 --CreateDatacards-prune-shape-systs  --CreateDatacards-prune-bad-negligible-systs --CreateDatacards-hide-data True --CreateDatacards-do-qcd --CreateDatacards-propagate-syst-qcd False \
+ --CreateDatacards-merge-bins --CreateDatacards-drop-secondary-signals 20 --CreateDatacards-prune-shape-systs  --CreateDatacards-prune-bad-negligible-systs False --CreateDatacards-hide-data True --CreateDatacards-do-qcd --CreateDatacards-propagate-syst-qcd False \
  --make-plots --FeaturePlot-skip-dataset-tags nonResOnly,resSignal,nonDefault --FeaturePlot-process-group-name datacard_zz_res_reduced \
  --FeaturePlot-merge-bins  --FeaturePlot-hide-data False --FeatureHistogramRebin-hide-data False --FeaturePlot-blinded --FeaturePlot-do-qcd --FeaturePlot-stack --FeaturePlot-normalize-signals --FeaturePlot-equal-bin-width --FeaturePlot-save-png --workers 10
 
 # ZbbHtt
 
-law run CreateDatacardsResonantWrapper --version prod_250117b_datacards_v23 --version-template prod_250117b_datacards_v23/M__MASS__ --FeatureHistogramRebin-version prod_250117b_datacards_v23 --FeatureHistogram-version prod_250117b_datacards_v23 --config-name bul_${YEAR}_ZbbHtt_v12  \
+law run CreateDatacardsResonantWrapper --version prod_250315_resDatacards_v3 --version-template prod_250315_resDatacards_v3/M__MASS__ --FeatureHistogramRebin-version prod_250315_resDatacards_v3 --FeatureHistogram-version prod_250315_resDatacards_v3 --config-name bul_${YEAR}_ZbbHtt_v12  \
  --resonant-masses 500,600,700,800,1000,1200,1400,1600,1800,2000,2500,3000,3500,4000,4500,5000,5500,6000 \
-  --feature-names-template dnn_ZHbbtt_500bv_M__MASS__ --FeatureHistogram-feature-names NO_STR --FeatureHistogram-feature-tags dnn \
+  --feature-names-template dnn_ZHbbtt_500bv_M__MASS__ --FeatureHistogram-feature-names NO_STR --FeatureHistogram-feature-tags dnn_res \
   --CreateDatacards-skip-dataset-tags nonResOnly,resSignal --dataset-names-after-skip-template ZprimeToZH_ZToBB_HToTauTau_M__MASS__,ZprimeToZH_ZToTauTau_HToBB_M__MASS__ --FeatureHistogram-dataset-names-after-skip NO_STR --FeatureHistogram-skip-dataset-tags nonResOnly \
  --CreateDatacards-process-group-name datacard_res_reduced  --category-names ZbbHtt_OC90_boosted_bb_boostedTau,ZbbHtt_OC90_boosted_bb_HPSTau,ZbbHtt_OC90_resolved_1b_HPSTau,ZbbHtt_OC90_resolved_2b_HPSTau --region-names etau_os_iso,mutau_os_iso,tautau_os_iso \
- --CreateDatacards-merge-bins --CreateDatacards-drop-secondary-signals 20 --CreateDatacards-prune-shape-systs --CreateDatacards-prune-bad-qcd-systs --CreateDatacards-prune-bad-negligible-systs  --CreateDatacards-hide-data True --CreateDatacards-do-qcd --workers 5 \
- --make-plots --FeaturePlot-skip-dataset-tags nonResOnly,resSignal --FeaturePlot-process-group-name datacard_res_reduced \
- --FeaturePlot-merge-bins  --FeaturePlot-hide-data False --FeatureHistogramRebin-hide-data True --FeaturePlot-blinded --FeaturePlot-do-qcd --FeaturePlot-stack --FeaturePlot-normalize-signals --FeaturePlot-equal-bin-width --FeaturePlot-save-png --workers 20
+ --CreateDatacards-merge-bins --CreateDatacards-drop-secondary-signals 20 --CreateDatacards-prune-shape-systs  --CreateDatacards-prune-bad-negligible-systs  --CreateDatacards-hide-data True --CreateDatacards-do-qcd --CreateDatacards-propagate-syst-qcd False --workers 5 \
+ --make-plots --FeaturePlot-skip-dataset-tags nonResOnly,resSignal,nonDefault --FeaturePlot-process-group-name datacard_res_reduced \
+ --FeaturePlot-merge-bins  --FeaturePlot-hide-data False --FeatureHistogramRebin-hide-data False --FeaturePlot-blinded --FeaturePlot-do-qcd --FeaturePlot-stack --FeaturePlot-normalize-signals --FeaturePlot-equal-bin-width --FeaturePlot-save-png --workers 5
 # ZttHbb
-law run CreateDatacardsResonantWrapper --version prod_250117b_datacards_v23 --version-template prod_250117b_datacards_v23/M__MASS__ --FeatureHistogramRebin-version prod_250117b_datacards_v23 --FeatureHistogram-version prod_250117b_datacards_v23 --config-name bul_${YEAR}_ZttHbb_v12  \
+law run CreateDatacardsResonantWrapper --version prod_250315_resDatacards_v3 --version-template prod_250315_resDatacards_v3/M__MASS__ --FeatureHistogramRebin-version prod_250315_resDatacards_v3 --FeatureHistogram-version prod_250315_resDatacards_v3 --config-name bul_${YEAR}_ZttHbb_v12  \
  --resonant-masses 500,600,700,800,1000,1200,1400,1600,1800,2000,2500,3000,3500,4000,4500,5000,5500,6000 \
-  --feature-names-template dnn_ZHbbtt_500bv_M__MASS__ --FeatureHistogram-feature-names NO_STR --FeatureHistogram-feature-tags dnn \
+  --feature-names-template dnn_ZHbbtt_500bv_M__MASS__ --FeatureHistogram-feature-names NO_STR --FeatureHistogram-feature-tags dnn_res \
   --CreateDatacards-skip-dataset-tags nonResOnly,resSignal --dataset-names-after-skip-template ZprimeToZH_ZToTauTau_HToBB_M__MASS__,ZprimeToZH_ZToBB_HToTauTau_M__MASS__ --merge-bins-signal-template Zprime_Zh_Ztautauhbb_M__MASS__ --FeatureHistogram-dataset-names-after-skip NO_STR --FeatureHistogram-skip-dataset-tags nonResOnly \
  --CreateDatacards-process-group-name datacard_res_reduced  --category-names ZttHbb_OC90_boosted_bb_boostedTau,ZttHbb_OC90_boosted_bb_HPSTau,ZttHbb_OC90_resolved_1b_HPSTau,ZttHbb_OC90_resolved_2b_HPSTau --region-names etau_os_iso,mutau_os_iso,tautau_os_iso \
- --CreateDatacards-merge-bins --CreateDatacards-drop-secondary-signals 20 --CreateDatacards-prune-shape-systs --CreateDatacards-prune-bad-qcd-systs --CreateDatacards-prune-bad-negligible-systs --CreateDatacards-hide-data True --CreateDatacards-do-qcd --workers 5 \
+ --CreateDatacards-merge-bins --CreateDatacards-drop-secondary-signals 20 --CreateDatacards-prune-shape-systs  --CreateDatacards-prune-bad-negligible-systs --CreateDatacards-hide-data True --CreateDatacards-do-qcd --CreateDatacards-propagate-syst-qcd False --workers 5 \
  --make-plots --FeaturePlot-skip-dataset-tags nonResOnly,resSignal --FeaturePlot-process-group-name datacard_res_reduced \
- --FeaturePlot-merge-bins  --FeaturePlot-hide-data False --FeatureHistogramRebin-hide-data True --FeaturePlot-blinded --FeaturePlot-do-qcd --FeaturePlot-stack --FeaturePlot-normalize-signals --FeaturePlot-equal-bin-width --FeaturePlot-save-png --workers 10
+ --FeaturePlot-merge-bins  --FeaturePlot-hide-data False --FeatureHistogramRebin-hide-data False --FeaturePlot-blinded --FeaturePlot-do-qcd --FeaturePlot-stack --FeaturePlot-normalize-signals --FeaturePlot-equal-bin-width --FeaturePlot-save-png --workers 5
 
 # 2018 only
 law run CreateDatacardsResonantWrapper --version prod_250117b_datacards_v10 --version-template prod_250117b_datacards_v10/M__MASS__ --FeatureHistogramRebin-version prod_250117_datacards_v4 --FeatureHistogram-version prod_250117_datacards_v4 --config-name bul_${YEAR}_ZZ_v12  \
@@ -409,5 +454,23 @@ law run CreateDatacardsResonantWrapper --version prod_250117_datacards_v6 --vers
  --CreateDatacards-merge-bins  --CreateDatacards-hide-data True --CreateDatacards-do-qcd \
  --make-plots --FeaturePlot-skip-dataset-tags nonResOnly,resSignal --FeaturePlot-process-group-name datacard_zz_res_reduced \
  --FeaturePlot-merge-bins  --FeaturePlot-hide-data True --FeaturePlot-do-qcd --FeaturePlot-stack --FeaturePlot-normalize-signals --FeaturePlot-equal-bin-width --FeaturePlot-save-png  --print-status 3
+
+
+
+
+
+################################################################################################################################################################################################################################################################################################################################################
+################################################################################################################ DATACARDS for GOF (BLINDED)
+################################################################################################################################################################################################################################
+# --FeaturePlot-version prod_250315_nonResDatacards_v6_blind
+law run CreateDatacardsWrapper --version prod_250315_nonResDatacards_v8_blind   --FeatureHistogramRebin-version prod_250315_nonResDatacards_v8 --FeatureHistogram-version prod_250315_nonResDatacards_v3 --config-name bul_${YEAR}_ZZ_v12  \
+  --CreateDatacards-skip-dataset-tags resOnly,resSignal,nonDefault --FeatureHistogram-skip-dataset-tags resOnly,resSignal,nonDefault --CreateDatacards-feature-names dnn_ZZbbtt_500bv \
+ --CreateDatacards-process-group-name datacard_zz  --category-names ZZ_EC90_boosted_bb_boostedTau,ZZ_EC90_boosted_bb_HPSTau,ZZ_EC90_resolved_2b_HPSTau,ZZ_EC90_resolved_1b_HPSTau --region-names etau_os_iso,mutau_os_iso,tautau_os_iso \
+ --CreateDatacards-merge-bins --CreateDatacards-prune-shape-systs --CreateDatacards-prune-bad-qcd-systs --CreateDatacards-smooth-templates  --CreateDatacards-hide-data False --CreateDatacards-do-qcd --CreateDatacards-propagate-syst-qcd False \
+ --FeatureHistogramRebin-hide-data False --FeatureHistogram-hide-data False \
+ --CreateDatacards-blind-dnn-distribution \
+ --make-plots False --FeaturePlot-feature-names dnn_ZZbbtt_500bv --FeaturePlot-skip-dataset-tags resOnly,resSignal,nonDefault --FeaturePlot-process-group-name datacard_zz \
+ --FeaturePlot-merge-bins  --FeaturePlot-hide-data False  --FeaturePlot-blinded --FeaturePlot-do-qcd --FeaturePlot-stack --FeaturePlot-normalize-signals --FeaturePlot-equal-bin-width --FeaturePlot-save-png --FeaturePlot-log-y   --workers 10
+
 
 

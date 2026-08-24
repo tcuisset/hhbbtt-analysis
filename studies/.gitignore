@@ -2,4 +2,6 @@
 *.pkl
 *.pickle
 *.pdf
-*.png
+*.png# pixi environments
+.pixi/*
+!.pixi/config.toml

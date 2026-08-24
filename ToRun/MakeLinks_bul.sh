@@ -17,6 +17,7 @@ for process_dir in /data_CMS/cms/$ZZ_USER/cmt/PreprocessRDF/bul_${YEAR}_ZZ_v12/*
     if [[ ! $(basename $process_dir) == GluGluToXToZZ* ]]; then
     if [[ ! $(basename $process_dir) == zz_bbtt* ]]; then
     if [[ ! $(basename $process_dir) == zz_sl_signal ]]; then # exluce zz_sl_signal but not zz_sl_background
+    if [[ ! $(basename $process_dir) == zz_bbtt*dnnTraining ]]; then 
     if [[ ! $(basename $process_dir) == zh_* ]]; then
         if [ ! -d $(basename $process_dir) ]; then
         echo "Linking " $(basename $process_dir)
@@ -24,6 +25,7 @@ for process_dir in /data_CMS/cms/$ZZ_USER/cmt/PreprocessRDF/bul_${YEAR}_ZZ_v12/*
         else 
             echo "Skipping already existing " $(basename $process_dir)
         fi
+    fi
     fi
     fi
     fi
@@ -40,7 +42,7 @@ cd /data_CMS/cms/$USER/cmt/PreprocessRDF/bul_${YEAR}_ZttHbb_v12
 for process_dir in /data_CMS/cms/$USER/cmt/PreprocessRDF/bul_${YEAR}_ZbbHtt_v12/*; do
     if [ ! -d $(basename $process_dir) ]; then
     echo "Linking " $(basename $process_dir)
-     ln -s $process_dir $(basename $process_dir)
+      ln -s $process_dir $(basename $process_dir)
     fi
 done
 
