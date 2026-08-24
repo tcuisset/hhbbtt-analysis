@@ -1295,12 +1295,19 @@ class BaseConfig(cmt_config):
             Feature("fatjet_pnet_SF", "fatjet_pNet_LP_SF", binning=(30, 0, 2.),
                 x_title=Label("FatJet ParticleNet SF"), tags=["base", "weights"], noData=True,
                 systematics=["fatjet_pnet"]), # self.jec_systs+ not needed to add jec_systs there, it would cause issues with naming of variable
+            Feature("fatjet_pnet_SF_uncertOnly", "fatjet_pNet_SF_uncertOnly", binning=(30, 0, 2.),
+                x_title=Label("FatJet ParticleNet SF (bkg has nominal=1)"), tags=["base", "weights"], noData=True,
+                systematics=["fatjet_pnet_HHlike", "fatjet_pnet_TTlike_ptLt300", "fatjet_pnet_TTlike_pt300To400", "fatjet_pnet_TTlike_ptGt400", 
+                             "fatjet_pnet_DYlike_ptLt300", "fatjet_pnet_DYlike_pt300To400", "fatjet_pnet_DYlike_ptGt400"]), 
             Feature("pdfWeight", "pdfWeight", binning=(30, 0.5, 1.5),
                 x_title=Label("PDF weight"), tags=["weights"], noData=True,
                 systematics=["pdf"]),
             Feature("scaleWeight", "scaleWeight", binning=(30, 0.5, 1.5),
                 x_title=Label("QCD renomrlization scale weight"), tags=["weights"], noData=True,
                 systematics=["qcd_scale_multi"]),
+            Feature("topKinWeight", "topKinWeight", binning=(30, 0.4, 1.1),
+                x_title=Label("Top kinematic reweighting"), tags=["weights"], noData=True,
+                systematics=["top_pt_reweighting"]),
             Feature("totalSFWeight", "puWeight*trigSF*idAndIsoAndFakeSF*L1PreFiringWeight_Nom*PUjetID_SF*pdfWeight*scaleWeight", binning=(30, 0.2, 1.8),
                 x_title=Label("Total SFs (PU,ID-ISO,L1Pref,PU,PUJetID,PDF,Scale)"), tags=["weights"], noData=True),
             #  add boostedTau SF systematics
@@ -1430,7 +1437,9 @@ class BaseConfig(cmt_config):
         for category in self.categories:
             weights[category.name] = copy(weights.all) # very important to copy otherwise all updates are common to categories !
             if not "resolved_" in category.name:
-                weights[category.name].append("fatjet_pnet_SF")
+                # weights[category.name].append("fatjet_pnet_SF") # TODO choose uncertOnly or regular
+                weights[category.name].append("fatjet_pnet_SF_uncertOnly")
+                weights[category.name].append("topKinWeight")
             if not "boosted_bb_boostedTau" in category.name: # we only consider boosted_bb for boostedTau thus no need for AK4 btag SFs
                 weights[category.name].append("bTagweightReshape")
                 weights[category.name].append("bTagweightReshapeExtrapFactor")
@@ -1473,6 +1482,8 @@ class BaseConfig(cmt_config):
         cats_lepton_systs = [] # categories that have event migration due to tau energy scale or electron scale/smearing
         cats_jet_systs = [] # same but JEC/JES
         for category in self.categories:
+            # print("#################### HACK disable systs")
+            # break
             # Because of pairType filter in hhlepton we actually need to add lepton systs for all categories
             cats_lepton_systs.append(category.name)
             # for preprocess we need to run svfit with variations (to be able to use it easily in Categorization, otherwise it's not strictly necessary)
@@ -1569,6 +1580,7 @@ class BaseConfig(cmt_config):
             Systematic("deepTau_syst_dm11", f"_tau_vsjet_dm_syst_{self.year}{('_'+ self.runPeriod if self.runPeriod else '')}_dm11", datacard_label=f"CMS_eff_t_DeepTau2017v2p1_VSjet_dm_syst_DM11_{self.year_period}"),
 
             #Systematic("jetTauFakes", "", up="_tau_vsjet_up", down="_tau_vsjet_down", decorrelate="year"),
+            # the follwoing should rather be named     CMS_fake_t_DeepTau2017v2p1_VSe and CMS_fake_t_DeepTau2018v2p1_VSmu (they are not energy scales)
             Systematic("etauFR", "_tau_vse", datacard_label=f"CMS_scale_t_DeepTau2017v2p1_genElectron_{self.year}"), # should be split by eta bin
             Systematic("mutauFR", "_tau_vsmu", datacard_label=f"CMS_scale_t_DeepTau2017v2p1_genMuon_{self.year}"), # should be split by eta region
 
@@ -1578,13 +1590,13 @@ class BaseConfig(cmt_config):
             Systematic("muIso", "", up="_muon_iso_up", down="_muon_iso_down", datacard_label="CMS_eff_m_iso_total"),
             Systematic("muId", "", up="_muon_id_up", down="_muon_id_down", datacard_label="CMS_eff_m_id_total"),
 
-            Systematic("trigSFele", "", up="_eleUp", down="_eleDown", datacard_label=f"CMS_B2G25005_trig_eff_ele_{self.year}"),
-            Systematic("trigSFmu", "", up="_muUp", down="_muDown", datacard_label=f"CMS_B2G25005_trig_eff_mu_{self.year}"),
-            Systematic("trigSFDM0", "", up="_DM0Up", down="_DM0Down", datacard_label=f"CMS_B2G25005_trig_eff_tau_DM0_{self.year}"),
-            Systematic("trigSFDM1", "", up="_DM1Up", down="_DM1Down", datacard_label=f"CMS_B2G25005_trig_eff_tau_DM1_{self.year}"),
-            Systematic("trigSFDM10", "", up="_DM10Up", down="_DM10Down", datacard_label=f"CMS_B2G25005_trig_eff_tau_DM10_{self.year}"),
-            Systematic("trigSFDM11", "", up="_DM11Up", down="_DM11Down", datacard_label=f"CMS_B2G25005_trig_eff_tau_DM11_{self.year}"),
-            Systematic("trigSFmet", "", up="_met_statup", down="_met_statdown", datacard_label=f"CMS_B2G25005_trig_eff_met_{self.year}"),
+            Systematic("trigSFele", "", up="_eleUp", down="_eleDown", datacard_label=f"CMS_B2G25004_trig_eff_ele_{self.year}"),
+            Systematic("trigSFmu", "", up="_muUp", down="_muDown", datacard_label=f"CMS_B2G25004_trig_eff_mu_{self.year}"),
+            Systematic("trigSFDM0", "", up="_DM0Up", down="_DM0Down", datacard_label=f"CMS_B2G25004_trig_eff_tau_DM0_{self.year}"),
+            Systematic("trigSFDM1", "", up="_DM1Up", down="_DM1Down", datacard_label=f"CMS_B2G25004_trig_eff_tau_DM1_{self.year}"),
+            Systematic("trigSFDM10", "", up="_DM10Up", down="_DM10Down", datacard_label=f"CMS_B2G25004_trig_eff_tau_DM10_{self.year}"),
+            Systematic("trigSFDM11", "", up="_DM11Up", down="_DM11Down", datacard_label=f"CMS_B2G25004_trig_eff_tau_DM11_{self.year}"),
+            Systematic("trigSFmet", "", up="_met_statup", down="_met_statdown", datacard_label=f"CMS_B2G25004_trig_eff_met_{self.year}"),
 
             Systematic("PUjetID", "", up="_up", down="_down", datacard_label=f"CMS_eff_j_PUJetID_eff_{self.year_period}"),
             Systematic("pu", "", up="Up", down="Down", datacard_label=f"CMS_pileup_13TeV"),
@@ -1600,8 +1612,16 @@ class BaseConfig(cmt_config):
             Systematic("CMS_btag_lfstats1", "_smeared_lfstats1", datacard_label=f"CMS_btag_fullShape_lfstats1_{self.year_period}"),
             Systematic("CMS_btag_lfstats2", "_smeared_lfstats2", datacard_label=f"CMS_btag_fullShape_lfstats2_{self.year_period}"),
 
-            Systematic("fatjet_pnet", "", datacard_label=f"CMS_B2G25005_fatjet_bb_tagging_eff_{self.year}", # FatJet ParticleNet XbbVsQCD scale factors 
-                       datacard_label_perProcess=(lambda p: f"CMS_B2G25005_fatjet_bb_tagging_eff_{self.year}_"+("signal" if (p.startswith("ggXZZbbtt") or p.startswith("Zprime_") or "_signal" in p) else "background"))), 
+            Systematic("fatjet_pnet", "", datacard_label=f"CMS_B2G25004_fatjet_bb_tagging_eff_{self.year}", # FatJet ParticleNet XbbVsQCD scale factors 
+                       datacard_label_perProcess=(lambda p: f"CMS_B2G25004_fatjet_bb_tagging_eff_{self.year}_"+("signal" if (p.startswith("ggXZZbbtt") or p.startswith("Zprime_") or "_signal" in p) else "background"))), 
+            #splitting 
+            Systematic("fatjet_pnet_HHlike", "_HHlike", datacard_label=f"CMS_Xbbtag_comb_total"), # FatJet ParticleNet XbbVsQCD scale factors for signal
+            Systematic("fatjet_pnet_TTlike_ptLt300",    "_TTlike_ptLt300", datacard_label=f"CMS_B2G25004_Xbbtag_TTlike_ptLt300_{self.year}"),
+            Systematic("fatjet_pnet_TTlike_pt300To400", "_TTlike_pt300To400", datacard_label=f"CMS_B2G25004_Xbbtag_TTlike_pt300To400_{self.year}"),
+            Systematic("fatjet_pnet_TTlike_ptGt400",    "_TTlike_ptGt400", datacard_label=f"CMS_B2G25004_Xbbtag_TTlike_ptGt400_{self.year}"),
+            Systematic("fatjet_pnet_DYlike_ptLt300",    "_DYlike_ptLt300", datacard_label=f"CMS_B2G25004_Xbbtag_DYlike_ptLt300_{self.year}"),
+            Systematic("fatjet_pnet_DYlike_pt300To400", "_DYlike_pt300To400", datacard_label=f"CMS_B2G25004_Xbbtag_DYlike_pt300To400_{self.year}"),
+            Systematic("fatjet_pnet_DYlike_ptGt400",    "_DYlike_ptGt400", datacard_label=f"CMS_B2G25004_Xbbtag_DYlike_ptGt400_{self.year}"),
 
             Systematic("pdf", "", ), # pdf uncertainties
             Systematic("qcd_scale_multi", "", directions={str(i) : f"_{i}" for i in range(6)}, take_envelope=True, envelope_syst_name="qcd_scale", # we take the envelope of all 6 variations
@@ -1609,9 +1629,10 @@ class BaseConfig(cmt_config):
             Systematic("qcd_scale", "", up="_envelope_up", down="_envelope_down",
                 datacard_label="QCDscale", # see https://cms-analysis.docs.cern.ch/guidelines/systematics/systematics/systematics_master.yml
                 datacard_label_perProcess=(lambda p: "QCDscale_"+("ggH" if p.startswith("ggXZZbbtt") else "BSMsignal" if p.startswith("Zprime_") else {
-                    "wjets":"V", "dy":"V", "ewk":"V", "tt":"ttbar_accept", "tw":"t", "singlet":"t", "vv":"VV", "vvv":"VVV", "ttx":"ttH", "wh":"VH", "ttH":"ttH", "ggH_ZZ":"ggH", "ggf_sm":"ggH", "zz_sl_signal":"VV", "zh":"VH", "qcd":"", 
+                    "wjets":"V", "dy":"V", "ewk":"V", "tt":"ttbar_ACCEPT", "tw":"t", "singlet":"t", "vv":"VV", "vvv":"VVV", "ttx":"ttH", "wh":"VH", "ttH":"ttH", "ggH_ZZ":"ggH", "ggf_sm":"ggH", "zz_sl_signal":"VV", "zh":"VH", "qcd":"", 
                     "zh_zbb_htt_signal":"VH", "zh_ztt_hbb_signal":"VH", "t_tW_ttX":"t", "ttX":"ttH", "VH":"VH", "wjets_ewk":"V", "VV_VVV_VH":"VV", "vv_v_noParent":"VV",
-                    "others":"others", "vv_v":"VV", "higgs":"higgs", "zz_bbtt":"VV"}[p]))) # this line is systs that don't have an official naming
+                    "others":"others", "vv_v":"VV", "higgs":"higgs", "zz_bbtt":"VV"}[p]))), # this line is systs that don't have an official naming
+            Systematic("top_pt_reweighting", "", datacard_label="top_pt_reweighting")
         ]
         return ObjectCollection(systematics)
 
@@ -1823,18 +1844,19 @@ class BaseConfig(cmt_config):
         syst.writeOutput(False)
         syst.verbose(False)
 
-        channel = self.get_channel_from_region(region)
-        if(channel == "mutau"):
-            syst.addSystFile(Task.retrieve_file(self, syst_folder
-                + "systematics_mutau_%s.cfg" % self.year))
-        elif(channel == "etau"):
-            syst.addSystFile(Task.retrieve_file(self, syst_folder
-                + "systematics_etau_%s.cfg" % self.year))
+        # there seems to be a bug when loading multiple files ? so got rid of etau/mutau that are not used anyway. To investigate. (maybe if file is empty causes a bug ?)
+        # channel = self.get_channel_from_region(region)
+        # if(channel == "mutau"):
+        #     syst.addSystFile(Task.retrieve_file(self, syst_folder
+        #         + "systematics_mutau_%s.cfg" % self.year))
+        # elif(channel == "etau"):
+        #     syst.addSystFile(Task.retrieve_file(self, syst_folder
+        #         + "systematics_etau_%s.cfg" % self.year))
         syst.addSystFile(Task.retrieve_file(self, syst_folder + "syst_th.cfg"))
         syst.writeSystematics()
         for isy, syst_name in enumerate(syst.SystNames):
-            if "CMS_scale_t" in syst.SystNames[isy] or "CMS_scale_j" in syst.SystNames[isy]:
-                continue
+            # if "CMS_scale_t" in syst.SystNames[isy] or "CMS_scale_j" in syst.SystNames[isy]:
+            #     continue
             for process in processes_datasets:
                 original_process = process
                 while True:
@@ -1851,7 +1873,6 @@ class BaseConfig(cmt_config):
                         process=self.processes.get(process.parent_process)
                     else:
                         break
-        
         # adding systematics not from cfg files
         if "mutau" in region.name and not "boostedTau" in category.name:
             # https://cms-pub-talk.web.cern.ch/t/muon-object-review-please-fill-the-questionnaire/28609/4
@@ -2393,7 +2414,7 @@ class BaseConfig(cmt_config):
                 "CMS_eff_m_id_total" :{"all" : 1.004 },
                 "CMS_eff_m_iso_total" :{"all" : 1.004 },
 
-                f"CMS_B2G25005_trig_eff_met_{self.year}" : {
+                f"CMS_B2G25004_trig_eff_met_{self.year}" : {
                     "mutau": {
                         "signals":1.015,
                         "all":1.025 if self.year == 2016 else 1.018
@@ -2786,7 +2807,7 @@ class BaseConfig(cmt_config):
                     }
                 },
 
-                f"CMS_B2G25005_trig_eff_ele_{self.year}" : {
+                f"CMS_B2G25004_trig_eff_ele_{self.year}" : {
                     "etau" : 1.02,
                     "all":False,
                 },
@@ -2995,7 +3016,7 @@ class BaseConfig(cmt_config):
                     }
                 },
 
-                f"CMS_B2G25005_trig_eff_ele_{self.year}" : {
+                f"CMS_B2G25004_trig_eff_ele_{self.year}" : {
                     "etau" : 1.01,
                     "all":False,
                 },
@@ -3066,11 +3087,11 @@ class BaseConfig(cmt_config):
         if "HPS" in category.name:
             d |= {
                 
-                f"CMS_B2G25005_trig_eff_mu_{self.year}" : {
+                f"CMS_B2G25004_trig_eff_mu_{self.year}" : {
                     "mutau" : 1.001,
                     "all":False,
                 },
-                f"CMS_B2G25005_trig_eff_tau_DM0_{self.year}"  : {
+                f"CMS_B2G25004_trig_eff_tau_DM0_{self.year}"  : {
                     "tautau": {
                        "dy": {"smooth":True, "symmetrize":True},
                        "tt": {"smooth":True, "symmetrize":True},
@@ -3079,7 +3100,7 @@ class BaseConfig(cmt_config):
                     },
                     "all" : 1.002 if self.year != 2016 else False
                 },
-                f"CMS_B2G25005_trig_eff_tau_DM1_{self.year}"  : {
+                f"CMS_B2G25004_trig_eff_tau_DM1_{self.year}"  : {
                     "tautau": {
                        "dy": {"smooth":True, "symmetrize":True},
                        "tt": {"smooth":True, "symmetrize":True},
@@ -3088,7 +3109,7 @@ class BaseConfig(cmt_config):
                     },
                     "all" : 1.003 if self.year != 2016 else False
                 },
-                f"CMS_B2G25005_trig_eff_tau_DM10_{self.year}"  : {
+                f"CMS_B2G25004_trig_eff_tau_DM10_{self.year}"  : {
                     "tautau": {
                        "dy": {"smooth":True, "symmetrize":True},
                        "tt": {"smooth":True, "symmetrize":True},
@@ -3097,7 +3118,7 @@ class BaseConfig(cmt_config):
                     },
                     "all" : 1.002 if self.year != 2016 else False
                 },
-                f"CMS_B2G25005_trig_eff_tau_DM11_{self.year}"  : {
+                f"CMS_B2G25004_trig_eff_tau_DM11_{self.year}"  : {
                     "tautau": {
                        "dy": {"smooth":True, "symmetrize":True},
                        "tt": {"smooth":True, "symmetrize":True},
@@ -3106,6 +3127,17 @@ class BaseConfig(cmt_config):
                     },
                     "all" : 1.001 if self.year != 2016 else False
                 },
+            }
+        
+        if "boosted_bb" in category.name:
+            d |= {
+                f"CMS_B2G25004_Xbbtag_DYlike_pt300To400_{self.year}": {"all":{"signals" : False}},
+                f"CMS_B2G25004_Xbbtag_DYlike_ptGt400_{self.year}": {"all":{"signals" : False}},
+                f"CMS_B2G25004_Xbbtag_DYlike_ptLt300_{self.year}": {"all":{"signals" : False}},
+                f"CMS_B2G25004_Xbbtag_TTlike_pt300To400_{self.year}": {"all":{"signals" : False, "vv_v":False}},
+                f"CMS_B2G25004_Xbbtag_TTlike_ptGt400_{self.year}": {"all":{"signals" : False, "vv_v":False}},
+                f"CMS_B2G25004_Xbbtag_TTlike_ptLt300_{self.year}": {"all":{"signals" : False, "vv_v":False}},
+                "CMS_Xbbtag_comb_total" : {"all":{"backgrounds": False}},
             }
 
         config_to_use = None
