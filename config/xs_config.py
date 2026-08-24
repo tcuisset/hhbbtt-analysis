@@ -107,7 +107,8 @@ cross_section_dict = {
 
     "ZprimeToZH_ZToBB_HToTauTau" : 0.0091,        # = 1 * 0.1512 * 0.06 || sigma(Z'->ZH) * BR(Z->bb) * BR(H->tt) 
     "ZprimeToZH_ZToTauTau_HToBB" : 0.0179,        # = 1 * 0.033696 * 0.53 || sigma(Z'->ZH) * BR(Z->tt) * BR(H->bb) 
-    "GluGluToXToZZTo2B2Tau":       0.0101,        # = 1 * 0.1512 * 0.033696 * 2 || sigma(X->ZZ) * BR(Z->bb) * BR(Z->tt) 
+    # WARNING this is actually not used for ZZ resonant, hardcoded to 1 in dataset definitions........
+    #"GluGluToXToZZTo2B2Tau":       0.0101,        # = 1 * 0.1512 * 0.033696 * 2 || sigma(X->ZZ) * BR(Z->bb) * BR(Z->tt) 
 
     ####################################################################
     ######################### Backgrounds ##############################
@@ -137,7 +138,7 @@ cross_section_dict = {
     # XSDB : 6424.0
     # k-factor = (2025.74*3/6424.0) = 0.9460
     "dy":               0.9460 * 6424.0,                   # XSDB : TODO use value from https://twiki.cern.ch/twiki/bin/viewauth/CMS/StandardModelCrossSectionsat13TeV maybe ?
-    "dy_ptz1":          0.9460 * 1485.0,                   # XSDB
+    "dy_ptz1":          0.9460 * 1485.0,                   # XSDB (NB : these XS are not actually used ! only the inclusive one is used, then stitching weights include the "differential" effect)
     "dy_ptz2":          0.9460 * 397.4,                    # XSDB
     "dy_ptz3":          0.9460 * 97.2,                     # XSDB
     "dy_ptz4":          0.9460 * 3.701,                    # XSDB
@@ -257,6 +258,7 @@ cross_section_dict = {
 
     "tth_bb":           0.2953,                   # AN and https://twiki.cern.ch/twiki/bin/view/CMS/SummaryTable1G25ns#ttH:~:text=pb%20*%205.77E%2D01%20%3D-,0.2934,-pb
     # "tth_bb":         0.5269,                   # XSDB NLO
+    "tth_nonbb":        0.2151,
 
     "tth_tautau":       0.0321,                   # https://twiki.cern.ch/twiki/bin/view/CMS/SummaryTable1G25ns#ttH:~:text=pb%20*%206.32E%2D02%20%3D-,0.0321,-pb
     # "tth_tautau":     0.5269,                   # XSDB NLO
@@ -267,6 +269,7 @@ cross_section_dict = {
     # # "tth_nonbb":    0.17996,                  # AN
 
     "ggH_ZZ":           0.19,                    # XSDB NLO says 28.87, does not include Higgs decay (cross-check : ggH=48pb, BR(H->ZZ)=0.028, BR(ZZ->2L2Q)=0.1*0.70*2, total=48*0.028*0.1*0.7*2=0.19pb)
+    "ggH_bb":           28,
 
     # Theory : xs(gg->HH)=30.77fb (=0.0308pb)
     # BR(HH->bbtautau) = 0.073
