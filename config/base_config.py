@@ -314,8 +314,8 @@ class BaseConfig(cmt_config):
         and makes a selection (etau && selection[etau]) || (mutau && selection[mutau]) || (tautau && selection[tautau])
         Channel selections are taken from self.channels.selection (aka pairType)
         """
-        return jrs([jrs(jrs(selection[ch.name], op="and"), ch.selection, op="and")
-            for ch in self.channels], op="or")
+        return jrs([jrs(jrs(selection[ch], op="and"), self.channels.get(ch).selection, op="and")
+            for ch in selection.keys()], op="or")
 
     def combine_selections_per_channel(self, selection1, selection2):
         selection = DotDict()
@@ -381,6 +381,7 @@ class BaseConfig(cmt_config):
             regions.append(Category(qcd_key, label=Label(region_names[ikey]),
                 selection=self.join_selection_channels(selection[qcd_key])))
             for channel in self.channels:
+                if not channel.name in selection[qcd_key]: continue # some channels like emu do not have proper QCD ABCD regions
                 regions.append(Category("_".join([channel.name, qcd_key]), # etau_os_iso for example
                     label=Label(", ".join([channel.label.root, region_names[ikey]])),
                     selection=jrs(channel.selection,
@@ -502,6 +503,9 @@ class BaseConfig(cmt_config):
         regions.append(Category(f"HPS_nobtag",
             label="HPSTaus no b-tagging",
             selection="bjet1_JetIdx>=0 && bjet2_JetIdx>=0 && (!isBoostedTau) && (pairType >= 0)"))
+        regions.append(Category(f"emu_pnet_os",
+            label="e#mu OS PNetXbb",
+            selection="pairType==3 && isOS==1 && jetCategory==2"))
         return ObjectCollection(regions)
 
     def add_channels(self):
@@ -509,6 +513,7 @@ class BaseConfig(cmt_config):
             Category("mutau", Label("#tau_{#mu}#tau_{h}"), selection="pairType == 0"),
             Category("etau", Label("#tau_{e}#tau_{h}"), selection="pairType == 1"),
             Category("tautau", Label("#tau_{h}#tau_{h}"), selection="pairType == 2"),
+            Category("emu", Label("e#mu"), selection="pairType == 3"),
         ]
         return ObjectCollection(channels)
     
@@ -650,7 +655,14 @@ class BaseConfig(cmt_config):
             "Electron_pt>=18 && Electron_mvaIso_WP80 && Electron_dxy<=0.045 && Electron_dz<=0.2 && abs(Electron_eta)<=2.5"
             "))"
         )
-        base_HPS = f"(({base_HPS_emutau}) || (Tau_dz[{goodtaus}].size()>=2))"
+        base_emu = (
+            "(ROOT::VecOps::Any("
+            "abs(Muon_eta)<=2.4 && Muon_pfRelIso04_all<=0.15 && Muon_dxy<=0.045&&Muon_dz<=0.2&&Muon_tightId"
+            ") && ROOT::VecOps::Any("
+            "Electron_pt>=18 && Electron_mvaIso_WP80 && Electron_dxy<=0.045 && Electron_dz<=0.2 && abs(Electron_eta)<=2.5"
+            "))"
+        )
+        base_HPS = f"(({base_HPS_emutau}) || (Tau_dz[{goodtaus}].size()>=2) || ({base_emu}))"
 
         base_goodBoostedTaus = "boostedTau_pt>=30 && abs(boostedTau_eta)<=2.5 && (boostedTau_decayMode == 0 || boostedTau_decayMode == 1 || boostedTau_decayMode == 10 || boostedTau_decayMode == 11)"
         base_boostedTau_emutau = (

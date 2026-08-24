@@ -181,6 +181,33 @@ class Config(BaseConfig):
                 )
         )
 
+        categories.append(
+        Category("ZZ_ttbar_CR", "emu ttbar CR", 
+                selection=jrs([
+                    f"{cat_reqs['HPSTau']}",
+                    "(jetCategory == 0)", # res2b
+                    "pairType == 3", # emu
+                    "isOS == 1",
+                ],
+                op="and"),
+                jet_category="resolved_2b",
+                tau_category="HPSTau"
+                )
+        )
+        categories.append(
+        Category("ZZ_ttbar_boosted_CR", "emu ttbar CR",
+                selection=jrs([
+                    f"{cat_reqs['HPSTau']}",
+                    "jetCategory == 2 || jetCategory == -2", # boosted-bb
+                    "pairType == 3", # emu
+                    "isOS == 1",
+                ],
+                op="and"),
+                jet_category="boosted_bb",
+                tau_category="HPSTau"
+                )
+        )
+
         return categories
     
     #@override
