@@ -645,19 +645,19 @@ class BaseConfig(cmt_config):
         )
         base_HPS_emutau = (
             f"ROOT::VecOps::Any({goodtaus}) && (ROOT::VecOps::Any("
-            "Muon_eta<=2.4 && Muon_pfRelIso04_all<=0.15 && Muon_dxy<=0.045&&Muon_dz<=0.2&&Muon_tightId"
+            "abs(Muon_eta)<=2.4 && Muon_pfRelIso04_all<=0.15 && Muon_dxy<=0.045&&Muon_dz<=0.2&&Muon_tightId"
             ") || ROOT::VecOps::Any("
-            "Electron_pt>=18 && Electron_mvaIso_WP80 && Electron_dxy<=0.045 && Electron_dz<=0.2 && Electron_eta<=2.5"
+            "Electron_pt>=18 && Electron_mvaIso_WP80 && Electron_dxy<=0.045 && Electron_dz<=0.2 && abs(Electron_eta)<=2.5"
             "))"
         )
         base_HPS = f"(({base_HPS_emutau}) || (Tau_dz[{goodtaus}].size()>=2))"
 
-        base_goodBoostedTaus = "boostedTau_pt>=30 && boostedTau_eta<=2.5 && (boostedTau_decayMode == 0 || boostedTau_decayMode == 1 || boostedTau_decayMode == 10 || boostedTau_decayMode == 11)"
+        base_goodBoostedTaus = "boostedTau_pt>=30 && abs(boostedTau_eta)<=2.5 && (boostedTau_decayMode == 0 || boostedTau_decayMode == 1 || boostedTau_decayMode == 10 || boostedTau_decayMode == 11)"
         base_boostedTau_emutau = (
             f"ROOT::VecOps::Any({base_goodBoostedTaus}) && (ROOT::VecOps::Any("
-            "Muon_pt > 10 && Muon_eta<=2.4 && Muon_dxy<=0.045&&Muon_dz<=0.2&&Muon_looseId"
+            "Muon_pt > 10 && abs(Muon_eta)<=2.4 && Muon_dxy<=0.045&&Muon_dz<=0.2&&Muon_looseId"
             ") || ROOT::VecOps::Any("
-            "Electron_pt>=25 && Electron_dxy<=0.045 && Electron_dz<=0.2 && Electron_eta<=2.5"
+            "Electron_pt>=25 && Electron_dxy<=0.045 && Electron_dz<=0.2 && abs(Electron_eta)<=2.5"
             "))"
         )
         # cut on MET depends on whether we use MET or METNoMu
