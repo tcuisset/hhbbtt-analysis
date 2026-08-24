@@ -2465,8 +2465,8 @@ class BaseConfig(cmt_config):
                 f"CMS_scale_j_HF_{self.year}" : { "all" :  1.005 },
                 f"CMS_res_j_{self.year_period}" : {"all" : 1.05}, # TODO to check for all masses and also for boosted HPS
 
-                f"CMS_scale_e_{self.year}" :{"all" : 1.01 },
-                "CMS_res_e" :{"all" : 1.005 },
+                f"CMS_scale_e_{self.year}" :{"etau" : 1.01, "all":False},
+                "CMS_res_e" :{"etau" : 1.005, "all":False},
                 "CMS_eff_e_reco" : {"etau" : {"all":1.005}, "all":False},
                 "CMS_eff_e_id" : {"etau" : {"all":1.02}, "all":False},
                 "CMS_eff_m_id_total" :{"all" : 1.004 },
