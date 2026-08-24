@@ -672,8 +672,15 @@ class BaseConfig(cmt_config):
             Category("baseline", "Baseline", selection="pairType >= 0 && pairType <= 2 && ((bjet1_JetIdx>=0&&bjet2_JetIdx)||(fatjet_JetIdx>=0))"),
             Category("base_selection", "base",
                 selection=f"({base_HPS}) || ({base_boostedTaus})", selection_HPS=f"({base_HPS})"),
-            Category("base_selection_boostedTausOnly", "base",
-                selection=f"({base_boostedTaus})"),
+            Category("base_selection_fully_boosted", "base",
+                selection=f"({base_boostedTaus})&&ROOT::VecOps::Any(abs(FatJet_eta)<2.5)"),
+            Category("base_selection_fatjet", "base",
+                selection=f"{base_boostedTaus} && FatJet_pt.size()>0 && ROOT::VecOps::Any(FatJet_pt>180 && abs(FatJet_eta)<2.5)"),
+            Category("base_selection_ttbarTagProbe", "base",
+                selection=f"ROOT::VecOps::Any(abs(FatJet_eta)<2.5) &&  "
+                "ROOT::VecOps::Any(Muon_pt > 50 && Muon_dxy<=0.05&&Muon_dz<=0.2&&Muon_looseId&&(Muon_pfRelIso04_all<=0.3||Muon_mvaTTH>=0.85) ) &&"
+                f"ROOT::VecOps::Any(Jet_pt >=25 && abs(Jet_eta)<=2.5 && Jet_btagDeepFlavB>={self.btag_algo_wps.medium})"
+            ),
             Category("baseline_ultraskim", "baseline", selection="pairType >= 0 && pairType <= 2 && ((bjet1_JetIdx>=0&&bjet2_JetIdx)||(fatjet_JetIdx>=0))"), # same as baseline
 
             Category("baseline_resolved_nobtag", "Baseline HPS no b-tag", # category for measurement of b-tag normalization factors 
@@ -714,6 +721,21 @@ class BaseConfig(cmt_config):
 
             Category("crossTrigger_debug", "crossTrigger phase space", selection="pairType == 0 ? dau1_pt <  26 : (pairType == 1 ? dau1_pt<33 : false)")
         ]
+
+        categories.append(
+        Category("ZZ_boosted_bb_boostedTau_loose", "boostedTau&boosted-bb loose selections (no Xbb tagging, no EC)",
+                selection=jrs([
+                    f"{self.get_categories_requirements()['boostedTau']}",
+                    "jetCategory == 2 || jetCategory == -2", # boosted-bb
+                    "pairType >= 0",
+                    # "isOS == 1",
+                ],
+                op="and"),
+                jet_category="boosted_bb",
+                tau_category="boostedTau"
+                )
+        )
+
         return ObjectCollection(categories)
     
     def add_features(self):
