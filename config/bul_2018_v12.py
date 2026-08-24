@@ -865,6 +865,18 @@ def get_common_datasets_v12(self):
             xs=self.cross_section_dict["wminush_hbb_wqq"],
             categorization_merging={'': 1},
             tags=["ul", "nanoV10", "bul", "nonDefault"]),
+        Dataset("tth_nonbb",
+            folder="/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/otherSamples/2018_MC/ttHToNonbb_M125/",
+            process=self.processes.get("tth_nonbb"),
+            xs=self.cross_section_dict["tth_nonbb"],
+            categorization_merging={'': 1},
+            tags=["ul", "nanoV10", "bul", "nonDefault"]),
+        Dataset("ggH_bb",
+            folder="/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/otherSamples/2018_MC/ggH_bb/",
+            process=self.processes.get("ggH_bb"),
+            xs=self.cross_section_dict["ggH_bb"],
+            categorization_merging={'': 1},
+            tags=["ul", "nanoV10", "bul", "nonDefault"]),
         
 
         ######################################## Data #################################################
