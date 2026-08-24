@@ -168,7 +168,7 @@ def get_ZH_common_processes():
         ######### ZttHbb
         # ZH_Hbb_Zll dataset with genfilter Z->tautau,H->bb
         Process("zh_ztt_hbb_signal", Label("Z_{#tau#tau}H_{bb}"),
-                ProcType="Ztautau_Hbb", isSigBBTT=True, genfilter_denominator_weights=True, isSignal=True,  color=(0, 165, 80), llr_name="ZttHbb", fatjet_bb_type="HHlike", btag_extrap_type="zh_ztt_hbb_signal", parent_process="all_signals"),
+                ProcType="Ztautau_Hbb", isSigBBTT=True, genfilter_denominator_weights=True, isSignal=True,  color=(100, 135, 80), llr_name="ZttHbb", fatjet_bb_type="HHlike", btag_extrap_type="zh_ztt_hbb_signal", parent_process="all_signals"),
         Process("zh_ztt_hbb_dnnTraining", Label("Z_{#tau#tau}H_{bb}"), # same as zh_ztt_hbb_signal but with different name and no parent_process just to make sure it does not get included in datacards. Also disable gen filter
                 genfilter_denominator_weights=False, isSignal=True, color=(0, 165, 80), llr_name="ZttHbb", fatjet_bb_type="HHlike", btag_extrap_type="zh_ztt_hbb_signal"),
         # same as above but with reversed genfilter (Z->ll except tautau, H->bb)
@@ -182,7 +182,7 @@ def get_ZH_common_processes():
         # background for resonant analysis (zh_ztt_hbb_signal with isSignal=False, dataset is the exact same)
         # Need to be very careful with dataset selection to only include this for resonant analysis (otherwise it duplicates zh_ztt_hbb_signal)
         Process("zh_ztt_hbb", Label("Z_{#tau#tau}H_{bb}"), color=(0, 165, 80), 
-                ProcType="Ztautau_Hbb", isSigBBTT=True, genfilter_denominator_weights=True, parent_process='zh'
+                ProcType="Ztautau_Hbb", isSigBBTT=True, genfilter_denominator_weights=True, parent_process='zh', fatjet_bb_type="HHlike"
                 ),
     ]
 
