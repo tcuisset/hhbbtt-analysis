@@ -78,6 +78,9 @@ drop (n|)GenPart.*
 keep (n|)boostedTau.*
 drop boostedTau_SubLeading.*
 drop boostedTau_SubSubLeading.*
+# ADD : drop more boostedTau branches
+drop boostedTau_.*
+#keep boostedTau_idAntiMu
 
 drop .*cleanmask
 
@@ -140,6 +143,8 @@ keep Electron_mvaIso
 keep Electron_cutBased
 keep Electron_pfRelIso.*
 #keep Electron_miniPFRelIso.*
+drop Electron_(pt|mass)_(scale|smear).*
+
 
 drop Jet.*
 #keep Jet_pt.*
@@ -197,20 +202,27 @@ keep Muon_mediumId
 keep Muon_highPtId
 
 drop Tau.*
-keep Tau_pt
-keep Tau_eta
-keep Tau_phi
-keep Tau_decayMode
-keep Tau_mass
-# due to the drop Tau* we need to add back framework-computed branches
-keep Tau_mass_corr
-keep Tau_mass_corr_up
-keep Tau_mass_corr_down
-keep Tau_pt_corr
-keep Tau_pt_corr_up
-keep Tau_pt_corr_down
-keep Tau_idDeepTau2017v2p1VS.*
-keep Tau_charge
-keep Tau_dz
-keep Tau_genPartFlav
+#keep Tau_pt
+#keep Tau_eta
+#keep Tau_phi
+#keep Tau_decayMode
+#keep Tau_mass
+## due to the drop Tau* we need to add back framework-computed branches
+#keep Tau_mass_corr
+#keep Tau_mass_corr_up
+#keep Tau_mass_corr_down
+#keep Tau_pt_corr
+#keep Tau_pt_corr_up
+#keep Tau_pt_corr_down
+#keep Tau_idDeepTau2017v2p1VS.*
+#keep Tau_charge
+#keep Tau_dz
+#keep Tau_genPartFlav
+
+
+
+drop jet_pt_resolution
+drop jet_smear_factor.*
+drop elesf_.*_(up|down)
+drop musf_tight_.*
 
