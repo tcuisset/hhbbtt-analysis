@@ -15,6 +15,7 @@ def strToArgs(str:str) -> list[str]:
                 args[i] = arg[1:-1]
         except:
             pass
+    args = [x.replace("${YEAR}", "2018") for x in args]
     args.append("--workers")
     args.append("1")
     return args
