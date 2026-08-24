@@ -247,7 +247,7 @@ class Config(BaseConfig):
                 aligned_edges = [min(old_edges, key=lambda x: abs(x - val)) for val in new_edges]
                 unique_aligned_edges = sorted(list(set(aligned_edges)))
                 if len(unique_aligned_edges) != len(aligned_edges):
-                    seen = {} # finding duplicated edges
+                    seen = set() # finding duplicated edges
                     print(f"WARNING get_rebinning_parameters : some bin edges for {feature.name} got duplicated : { {x for x in aligned_edges if x in seen or seen.add(x)} }")
                 return unique_aligned_edges
                 
@@ -339,7 +339,7 @@ class Config(BaseConfig):
                 units="GeV", tags=["cat"],
                 **self.jet_systs_params),
             # For elliptical cut we use softdrop mass in boosted-bb category
-            Feature("Zbb_mass_ellipse", "std::abs(jetCategory == 2) ? fatjet_msoftdrop : {{Zbb_mass}}", binning=(100, 0, 400),
+            Feature("Zbb_mass_ellipse", "std::abs(jetCategory) == 2 ? fatjet_msoftdrop : {{Zbb_mass}}", binning=(100, 0, 400),
                 x_title=Label("Z(b#bar{b}) mass"),
                 units="GeV", tags=["extra"],
                 **self.jet_systs_params),
@@ -504,11 +504,11 @@ class Config(BaseConfig):
                 systematics=self.all_systs),
 
             ########### Feature for datacards
-            Feature("ZZ_svfit_mass_res_forCards", "ZZ_svfit_mass", binning=np.concatenate([np.linspace(0., 150, 25, endpoint=False), np.linspace(150, 200, 10, endpoint=False), np.linspace(200, 400, 5, endpoint=False), np.linspace(400, 600, 10, endpoint=False), np.linspace(600, 1000, 25, endpoint=False), np.linspace(1000, 1500, 50, endpoint=False), np.linspace(1500, 2500, 100, endpoint=False), np.linspace(2500, 5500, 250, endpoint=True)]),
+            Feature("ZZ_svfit_mass_res_forCards", "ZZ_svfit_mass", binning=np.concatenate([np.arange(0., 150, 25), np.arange(150, 200, 10), np.arange(200, 400, 5), np.arange(400, 600, 10), np.arange(600, 1000, 25), np.arange(1000, 1500, 50), np.arange(1500, 2500, 100), np.arange(2500, 5500, 250)]),
                 x_title=Label("ZZ_{bb#tau#tau}^{SVFit} mass"), blinded_range=True,
                 units="GeV", tags=["cards", "mass_cards"],
                 systematics=self.all_systs),
-            Feature("ZZKinFit_mass_res_forCards", "ZZKinFit_mass", binning=np.concatenate([np.linspace(0., 150, 25, endpoint=False), np.linspace(150, 200, 10, endpoint=False), np.linspace(200, 400, 5, endpoint=False), np.linspace(400, 600, 10, endpoint=False), np.linspace(600, 1000, 25, endpoint=False), np.linspace(1000, 1500, 50, endpoint=False), np.linspace(1500, 2500, 100, endpoint=False), np.linspace(2500, 5500, 250, endpoint=True)]),
+            Feature("ZZKinFit_mass_res_forCards", "ZZKinFit_mass", binning=np.concatenate([np.arange(0., 150, 25), np.arange(150, 200, 10), np.arange(200, 400, 5), np.arange(400, 600, 10), np.arange(600, 1000, 25), np.arange(1000, 1500, 50), np.arange(1500, 2500, 100), np.arange(2500, 5500, 250)]),
                 x_title=Label("ZZ mass (Kin. Fit)"), blinded_range=True,
                 units="GeV", tags=["cards", "mass_cards"],
                 systematics=self.all_systs),

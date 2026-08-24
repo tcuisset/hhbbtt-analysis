@@ -120,6 +120,17 @@ def get_ZH_common_features(self):
                 x_title=Label(f"PNN ZH {mass} GeV" if mass < 1000 else f"PNN ZH {mass/1000:g} TeV"),  tags=["dnn", "dnn_res", "blind", f"dnn_res_M{mass}", f"dnn_res_{nbins}bv", "cards"] + (["dnn_limited"] if mass in reduced_resonant_masses_ZH else []),
                 systematics=self.all_systs, no_save_bin_yields=True, resonant_mass=mass, dnn_clamp_values=True, mass=mass)
             for mass in resonant_masses_ZH for nbins in [500]],
+        
+        *[Feature(f"dnn_ZH_retrainedBoosted_{nbins}b_M{mass}", f"dnn_ZH_retrainedBoosted_{mass}", binning=(nbins, 0, 1+sys.float_info.epsilon), tags=["dnn", "dnn_extra", "dnn_res", "blind", "dnn_res_retrained", f"dnn_res_retrained_M{mass}", f"dnn_res_retrained_{nbins}b", "cards"] + (["dnn_limited"] if mass in resonant_masses_ZH else []),
+                x_title=Label(f"PNN retrained ZH {mass} GeV" if mass < 1000 else f"PNN retrained ZH {mass/1000:g} TeV"), no_save_bin_yields=True, mass=mass,
+                systematics=self.all_systs, resonant_mass=mass, dnn_clamp_values=True)
+            for mass in resonant_masses_ZH for nbins in [10, 100]],
+        *[Feature(f"dnn_ZH_retrainedBoosted_{nbins}bv_M{mass}", f"dnn_ZH_retrainedBoosted_{mass}", # variable binning version for auto-rebin algorithm
+                # in case high DNN score gets rounded to 1 we want to include it, thus the highest bin includes 1. Also add one bin to the last interval as we need nbins+1 edges
+                binning=np.concatenate([np.array([0.]), np.geomspace(1e-8, 0.1, int(0.3*nbins), endpoint=False), np.linspace(0.1, 0.9, int(0.4*nbins), endpoint=False),   1-np.geomspace(0.1, 1e-7, int(0.3*nbins)-1, endpoint=True), np.array([1.+sys.float_info.epsilon])]),
+                x_title=Label(f"PNN retrained ZH {mass} GeV" if mass < 1000 else f"PNN retrained ZH {mass/1000:g} TeV"),  tags=["dnn", "dnn_res", "blind", "dnn_res_retrained", f"dnn_res_retrained_M{mass}", f"dnn_res_retrained_{nbins}bv", f"cards"] + (["dnn_limited"] if mass in reduced_resonant_masses_ZH else []),
+                systematics=self.all_systs, no_save_bin_yields=True, resonant_mass=mass, dnn_clamp_values=True, mass=mass)
+            for mass in resonant_masses_ZH for nbins in [300]],
     ])
 
 def get_ZH_common_processes():
