@@ -130,3 +130,34 @@ for x in [1]:
     new_tree.Write()
     out.Close()
 
+##################### Filtering for tautau mass resolution studies
+
+import ROOT, glob
+for mass in  [ 200,  300, 400, 500, # 210, 220, 230, 240, 260, 270, 280,  320,  360,
+                600, 800, 1000,  1400, 1600, # 650 750 850
+                 2000,  3000, 4000, 5000]:
+    chain = ROOT.TChain("Events")
+    for f in glob.glob(f"/data_CMS/cms/cuisset/cmt/PreprocessRDF/bul_2018_ZZ_v12/GluGluToXToZZTo2B2Tau_M{mass}/cat_base/prod_260404_noFilter_v5/data_0.root"): chain.Add(f)
+    chain.SetBranchStatus("*", 0)
+    # keep = ["nGenVisTau", "GenVisTau_*", ""]
+    all = [x.GetName() for x in chain.GetListOfBranches()]
+    keep = ["genWeight",  "genPairType",  "pairType", "jetCategory", "isBoostedTau", "isOS", "dau1_genPartFlav", "dau2_genPartFlav", 'nLHEPart', 'LHEPart_mass', 'LHEPart_pdgId', 'LHEPart_phi', 'LHEPart_eta', 'LHEPart_pt', 'LHEPart_status',
+        "Xtt_svfit_mass", "Ztt_mass", "Ztt_met_mass", "Zbb_mass_smeared",
+        "gen_deltaR_daudau", "gen_deltaR_tautau",
+        "genXtautau_pt", "genXtautau_mass", "genXtautau_eta", "genXtautau_phi", 
+        "genDau1_pt", "genDau1_eta", "genDau1_phi", "genDau1_mass", "genDau2_pt", "genDau2_eta", "genDau2_phi", "genDau2_mass",
+        "genTau1_pt", "genTau1_eta", "genTau1_phi", "genTau1_mass", "genTau2_pt", "genTau2_eta", "genTau2_phi", "genTau2_mass",
+        "genXbb_pt", "genXbb_eta", "gen_b1_pt", "gen_b1_eta", "gen_b2_pt", "gen_b2_eta", "gen_deltaR_bb", "gen_deltaR_XX",
+        # "GenJet_pt", "GenJet_eta", "GenJet_phi", "GenJet_mass", "GenJet_hadronFlavour",
+        "MET_pt", "METNoMu_KLUB_tes_electron_xycorr_pt", "MET_phi", "METNoMu_KLUB_tes_electron_xycorr_phi", "GenMET_pt", "GenMET_phi",
+        "fatjet_pnet", "bjet1_btagDeepFlavB", "bjet2_btagDeepFlavB", "dau1_rawIdDeepTauVSjet", "dau2_rawIdDeepTauVSjet", "dau1_idDeepTau2017v2p1VSjet", "dau2_idDeepTau2017v2p1VSjet",
+        "bjet1_hadronFlavour", "bjet2_hadronFlavour"]
+    # for b in all: 
+    #     if b.startswith("gen") and not "eight" in b and not "PartIdx" in b and not "_matches" in b: keep.append(b)
+    print(len(keep), keep)
+    for b in keep: chain.SetBranchStatus(b, 1)
+    out = ROOT.TFile(f"GluGluToXToZZTo2B2Tau_M{mass}_tautauMassSkim.root", "RECREATE")
+    new_tree = chain.CloneTree(-1, "fast")
+    new_tree.Write()
+    out.Close()
+
