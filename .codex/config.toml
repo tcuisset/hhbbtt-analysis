@@ -1,0 +1,11 @@
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+exclude_tmpdir_env_var = false  # Allow $TMPDIR
+exclude_slash_tmp = false       # Allow /tmp
+writable_roots = ["/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/", "/grid_mnt/data__data.polcms/cms/cuisset/cmt"]
+network_access = true  
+
+
+[features]
+plugins = false
