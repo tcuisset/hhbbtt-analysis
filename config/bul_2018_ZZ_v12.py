@@ -128,6 +128,17 @@ class Config_bul_2018_ZZ_v12(base_config_ZZ):
                 process=self.processes.get("zz_sl_signal_dnnTraining"),
                 xs=self.cross_section_dict["zz_bbtt_vptFilter"], # the xs should be checked
                 tags=["ul", "nanoV10", "bul", "nonResOnly", "nonDefault", "dnnTraining"]),
+            
+            ###################################### X->YY prototype samples ###########################
+            ###############################################################################################
+            *(
+            Dataset(f"ggXToYYbbtt_MX{mX}_MY{mY}", 
+                folder=f"/grid_mnt/vol_home/llr/cms/cuisset/bbtautau/ZZbbtautau/MCGeneration/jobs/XToYYTo2B2Tau_fullsim_UL18_10k/merged_NanoAOD/MX{mX}_MY{mY}",
+                process=self.processes.get(f"ggXToYYbbtt_MX{mX}_MY{mY}"),
+                xs=1,
+                tags=["ul", "nanoV10", "bul", "XToYY", "nonDefault"])
+            for (mX, mY) in [(600, 200), (1000, 200), (1500, 400)]
+            ),
         ])
             
         return datasets

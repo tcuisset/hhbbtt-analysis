@@ -576,6 +576,11 @@ class Config(BaseConfig):
             Process("zz_bbtt", Label("ZZ_{bb#tau#tau}"), color=(0, 165, 80), 
                     isSigBBTT=True, ProcType="Zbb_Ztautau", removeZH=True, genfilter_denominator_weights=True, llr_name="ZZbbtt", fatjet_bb_type="HHlike", btag_extrap_type="zz_sl_signal", parent_process="vv"),
             
+            # X->YY->bbtautau signals
+            *(Process(f"ggXToYYbbtt_MX{mX}_MY{mY}", Label(f"ggX({mX})->YY({mY})"), color=next(colors_res),
+                  isSignal=True, isBSMSignal=True, fatjet_bb_type="HHlike",  parent_process="all_signals") # btag_extrap_type=f"ggXZZbbtt_M{mass}",
+            for (mX, mY) in [(600, 200), (1000, 200), (1500, 400)]
+            )
         ])
 
         process_group_names |= {
