@@ -15,6 +15,8 @@
 
 #### boostedTau
 
+cd /grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework9 && source setup.sh
+YEAR=2018
 
 
 
@@ -66,6 +68,25 @@ law run FeaturePlotWrapper --version prod_250516_linkFix_Feb26_plotv2_withResona
  --FeatureHistogram-from-merge-preplot True  --FeaturePlot-hide-data False --FeaturePlot-do-qcd   --FeaturePlot-save-png  --FeaturePlot-stack --FeaturePlot-log-y False \
   --FeaturePlot-store-systematics True --FeaturePlot-plot-systematics True  --workers 6
 
+
+
+## comparison m(tautau)
+law run MergePrePlotWrapper --version prod_250516_linkFix_Feb26_plotv3  --MergeCategorization-version prod_250516_linkFix_Feb26 --Categorization-no-run --PreprocessRDF-no-run --config-name bul_${YEAR}_ZZ_v12 \
+ --skip-dataset-tags nonDefault,badWjets,met \
+  --category-names ZZ_EC90_resolved_2b_HPSTau,ZZ_EC90_resolved_1b_HPSTau  \
+  --region-names etau_os_iso,etau_ss_iso,etau_os_inviso,etau_ss_inviso,mutau_os_iso,mutau_ss_iso,mutau_os_inviso,mutau_ss_inviso,tautau_os_iso,tautau_ss_iso,tautau_os_inviso,tautau_ss_inviso \
+  --PrePlot-feature-names Ztt_mass_forComparison,Ztt_svfit_mass_forComparison \
+   --PrePlot-preplot-modules-file preplot_fix_met --PrePlot-store-systematics True --workers 20 \
+  --PrePlot-workflow htcondor --PrePlot-htcondor-scheduler llrt3condor.in2p3.fr  --PrePlot-poll-interval 5  --PrePlot-retries 0 --PrePlot-avoid-vms False \
+ --PrePlot-custom-condor-tag 'include : /opt/exp_soft/cms/t3/t3queue |,T3queue=short,WNTag=el9,priority=0,Rank=kflops' --PrePlotWrapper-auto-request-memory True --PrePlot-tasks-per-job 5 \
+  --workers 30 --PrePlot-parallel-jobs 10
+law run FeaturePlotWrapper --version prod_250516_linkFix_Feb26_plotv3_withResonant --MergePrePlot-version prod_250516_linkFix_Feb26_plotv3  --config-name bul_${YEAR}_ZZ_v12 \
+ --category-names ZZ_EC90_resolved_2b_HPSTau,ZZ_EC90_resolved_1b_HPSTau  \
+  --region-names etau_os_iso,mutau_os_iso,tautau_os_iso \
+ --FeaturePlot-skip-dataset-tags nonDefault,badWjets,met,nonResOnly --FeaturePlot-dataset-names-after-skip zz_sl_signal --FeaturePlot-process-group-name zz_full \
+ --FeaturePlot-feature-names Ztt_mass_forComparison,Ztt_svfit_mass_forComparison \
+ --FeatureHistogram-from-merge-preplot True  --FeaturePlot-hide-data False --FeaturePlot-do-qcd   --FeaturePlot-save-png  --FeaturePlot-stack --FeaturePlot-log-y False \
+  --FeaturePlot-store-systematics True --FeaturePlot-plot-systematics True  --workers 6
 
 
 

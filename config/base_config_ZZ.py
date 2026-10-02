@@ -406,6 +406,15 @@ class Config(BaseConfig):
                 units="GeV",
                 systematics=self.all_systs),
             
+            Feature("Ztt_mass_forComparison", "Ztt_mass", binning=(100, 0, 200),
+                x_title=Label("Z(#tau^{+}#tau^{-}) mass (visible)"), tags=["cat"],
+                units="GeV",
+                **self.didau_systs_params),
+            Feature("Ztt_svfit_mass_forComparison", "Xtt_svfit_mass", binning=(100, 0, 200),
+                x_title=Label("Z(#tau^{+}#tau^{-}) mass (SVFit)"), tags=["cat"],
+                units="GeV",
+                systematics=self.all_systs),
+            
             # angular stuff
             Feature("dR_tautau_bb", "deltaR(Ztt_svfit_eta, Ztt_svfit_phi, Zbb_eta, Zbb_phi)", binning=(50, 0, 6),
                 x_title=Label("#Delta R (#tau#tau, bb)"), tags=["angular"]), # TODO change this to base
