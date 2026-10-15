@@ -1686,7 +1686,7 @@ class BaseConfig(cmt_config):
             ),
             Systematic("qcd_scale", "", up="_envelope_up", down="_envelope_down",
                 datacard_label="QCDscale", # see https://cms-analysis.docs.cern.ch/guidelines/systematics/systematics/systematics_master.yml
-                datacard_label_perProcess=(lambda p: "QCDscale_"+("ggH" if p.startswith("ggXZZbbtt") else "BSMsignal" if p.startswith("Zprime_") else {
+                datacard_label_perProcess=(lambda p: "QCDscale_"+("ggH" if p.startswith("ggX")  else "BSMsignal" if p.startswith("Zprime_") else {
                     "wjets":"V", "dy":"V", "ewk":"V", "tt":"ttbar_ACCEPT", "tw":"t", "singlet":"t", "vv":"VV", "vvv":"VVV", "ttx":"ttH", "wh":"VH", "ttH":"ttH", "ggH_ZZ":"ggH", "ggf_sm":"ggH", "zz_sl_signal":"VV", "zh":"VH", "qcd":"", 
                     "zh_zbb_htt_signal":"VH", "zh_ztt_hbb_signal":"VH", "t_tW_ttX":"t", "ttX":"ttH", "VH":"VH", "wjets_ewk":"V", "VV_VVV_VH":"VV", "vv_v_noParent":"VV",
                     "others":"others", "vv_v":"VV", "higgs":"higgs", "zz_bbtt":"VV"}[p]))), # this line is systs that don't have an official naming

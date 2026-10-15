@@ -13,6 +13,11 @@ res_mass_ZZ = [ 200, 210, 220, 230, 240, 250, 260, 270, 280, 300, 320, 350, 360,
                 1800, 1900, 2000, 2200, 2400, 2500, 2600, 2800, 3000, 3500, 4000, 4500, 5000]
 res_mass_ZZ_limited = [200, 400, 600, 800, 1000, 1200, 1500, 2000, 3500, 5000]
 
+""" (mX, mY) pairs of X->YY samples"""
+XToYY_masses_pairs = [(600, 200), (1000, 200), (1500, 400),     (200, 80), (800, 80),  (800, 91), (1500, 91), (400, 100), (800, 100), (1500, 100)]
+""" mY values for all XToYY samples """
+XToYY_masses_Y_resonance = list(set(y for (x, y) in XToYY_masses_pairs))
+
 class Config(BaseConfig):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -272,7 +277,9 @@ class Config(BaseConfig):
             else: raise ValueError()
         
         elif feature.has_tag("dnn"):
-            if feature.has_tag("dnn_nonres"):
+            if feature.has_tag("XToYY"):
+                path = "/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework9/studies/dnn/binning_optim/binning_optim_XToYY_res_retrained.json"
+            elif feature.has_tag("dnn_nonres"):
                 path = "/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework/studies/dnn/binning_optim_ZZ_SM.json"
             elif feature.has_tag("dnn_res_retrained"):
                 path = "/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/framework/studies/dnn/binning_optim_ZZ_res_retrained.json"
@@ -285,16 +292,20 @@ class Config(BaseConfig):
                 if feature.has_tag("dnn_nonres"):
                     assert isinstance(mass_dict, list) and len(mass_dict)>=2, mass_dict
                     return mass_dict
-                mass = feature.get_aux("mass")
-                try:
-                    res = mass_dict[str(mass)]
-                    assert isinstance(res, list) and len(res)>=2, mass_dict
-                    return res
-                except KeyError as e:
-                    if mass is not None:
-                        return [feature.binning[0], feature.binning[-1]] # extreme cases with no signal : make one bin
-                    else:
-                        raise e from None
+                if feature.has_tag("XToYY"):
+                    mX, mY = feature.get_aux("mX"), feature.get_aux("mY")
+                    return mass_dict[f"mX{mX}_mY{mY}"]
+                else:
+                    mass = feature.get_aux("mass")
+                    try:
+                        res = mass_dict[str(mass)]
+                        assert isinstance(res, list) and len(res)>=2, mass_dict
+                        return res
+                    except KeyError as e:
+                        if mass is not None:
+                            return [feature.binning[0], feature.binning[-1]] # extreme cases with no signal : make one bin
+                        else:
+                            raise e from None
         else:
             raise ValueError(feature)
     
@@ -511,6 +522,18 @@ class Config(BaseConfig):
             Feature("ZZKinFit_chi2", "ZZKinFit_chi2", binning=(30, 0, 50),
                 x_title=Label("ZZ #chi^{2} (Kin. Fit)"), tags=["cat"],
                 systematics=self.all_systs),
+            
+            # KinFit for X->YY
+            *(Feature(f"XYY_M{mass_Y_resonance}KinFit_mass", f"XYY_M{mass_Y_resonance}KinFit_mass", binning=(50, 150, 1150),
+                get_x_title=lambda category, **kwargs: Label(f"ZZ mass (Kin. Fit mY={mass_Y_resonance})") if "resolved" in category.get_aux("jet_category", "") else Label("ZZ mass"),
+                units="GeV", tags=["XToYY"],
+                systematics=self.all_systs)
+            for mass_Y_resonance in XToYY_masses_Y_resonance),
+            *(Feature(f"XYY_M{mass_Y_resonance}KinFit_chi2", f"XYY_M{mass_Y_resonance}KinFit_chi2", binning=(30, 0, 50),
+                x_title=Label("ZZ #chi^{2} (Kin. Fit)"), tags=["XToYY"],
+                systematics=self.all_systs)
+            for mass_Y_resonance in XToYY_masses_Y_resonance),
+
 
             ########### Feature for datacards
             Feature("ZZ_svfit_mass_res_forCards", "ZZ_svfit_mass", binning=np.concatenate([np.arange(0., 150, 25), np.arange(150, 200, 10), np.arange(200, 400, 5), np.arange(400, 600, 10), np.arange(600, 1000, 25), np.arange(1000, 1500, 50), np.arange(1500, 2500, 100), np.arange(2500, 5500, 250)]),
@@ -547,6 +570,11 @@ class Config(BaseConfig):
                 x_title=Label(f"PNN retrained ZZ {mass} GeV" if mass < 1000 else f"PNN retrained ZZ {mass/1000:g} TeV"), no_save_bin_yields=True, mass=mass,
                 systematics=self.all_systs, resonant_mass=mass, dnn_clamp_values=True)
             for mass in res_mass_ZZ for nbins in [10, 100]],
+
+
+            *(Feature(f"dnn_XToYY_MX{mX}_MY{mY}", "NOT_A_REAL_FEATURE", tags=["dnn_XToYY", "dnn", "XToYY"], # expr_per_category=lambda cat: f"dnn_ZZ_retrainedBoosted_{mass}" if "boostedTau" in cat else f"dnn_ZZbbtt_kl_1_{mX}", 
+                x_title=Label("DNN XToYY"), no_save_bin_yields=True, mX=mX, mY=mY, systematics=self.all_systs, dnn_clamp_values=True,)
+            for (mX, mY) in XToYY_masses_pairs)
         ]
         return base_features + ObjectCollection(zz_features)
 
@@ -587,8 +615,8 @@ class Config(BaseConfig):
             
             # X->YY->bbtautau signals
             *(Process(f"ggXToYYbbtt_MX{mX}_MY{mY}", Label(f"ggX({mX})->YY({mY})"), color=next(colors_res),
-                  isSignal=True, isBSMSignal=True, fatjet_bb_type="HHlike",  parent_process="all_signals") # btag_extrap_type=f"ggXZZbbtt_M{mass}",
-            for (mX, mY) in [(600, 200), (1000, 200), (1500, 400)]
+                  isSignal=True, isBSMSignal=True, fatjet_bb_type="HHlike",  parent_process="all_signals", btag_extrap_type="skip", disable_scale_denorm=True, scale_weights_mode="skip") # TODO HACK need to compute the btag extrap factors & LHE scale renorm weights # btag_extrap_type=f"ggXZZbbtt_M{mass}",
+            for (mX, mY) in XToYY_masses_pairs
             )
         ])
 
@@ -900,7 +928,7 @@ class Config(BaseConfig):
 
         if process_group_name in ["datacard_auto", "datacard_res_auto"]:
             common = {
-                **({"zz_sl_signal" : None} if process_group_name == "datacard_auto" else {**{f"ggXZZbbtt_M{mass}":None for mass in res_mass_ZZ}}),
+                **({"zz_sl_signal" : None} if process_group_name == "datacard_auto" else {**{f"ggXZZbbtt_M{mass}":None for mass in res_mass_ZZ}, **{f"ggXToYYbbtt_MX{mX}_MY{mY}":None for (mX, mY) in XToYY_masses_pairs}}),
                 "dy" : None,
                 "tt" : None,
                 "data" : None,

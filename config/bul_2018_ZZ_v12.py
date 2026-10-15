@@ -4,7 +4,7 @@ from analysis_tools.utils import join_root_selection as jrs
 from plotting_tools import Label
 from collections import OrderedDict
 
-from config.base_config_ZZ import Config as base_config_ZZ, res_mass_ZZ
+from config.base_config_ZZ import Config as base_config_ZZ, res_mass_ZZ, XToYY_masses_pairs
 from config.bul_2018_v12 import setupBtagDeeptau, get_common_datasets_v12 #,get_2018_v12_weights
 
 class Config_bul_2018_ZZ_v12(base_config_ZZ):
@@ -133,11 +133,11 @@ class Config_bul_2018_ZZ_v12(base_config_ZZ):
             ###############################################################################################
             *(
             Dataset(f"ggXToYYbbtt_MX{mX}_MY{mY}", 
-                folder=f"/grid_mnt/vol_home/llr/cms/cuisset/bbtautau/ZZbbtautau/MCGeneration/jobs/XToYYTo2B2Tau_fullsim_UL18_10k/merged_NanoAOD/MX{mX}_MY{mY}",
-                process=self.processes.get(f"ggXToYYbbtt_MX{mX}_MY{mY}"),
-                xs=1,
-                tags=["ul", "nanoV10", "bul", "XToYY", "nonDefault"])
-            for (mX, mY) in [(600, 200), (1000, 200), (1500, 400)]
+                folder=f"/grid_mnt/vol_home/llr/cms/cuisset/bbtautau/ZZbbtautau/MCGeneration/jobs/XToYYTo2B2Tau_fullsim_UL18_mergedNano/MX{mX}_MY{mY}",
+                process=self.processes.get(f"ggXToYYbbtt_MX{mX}_MY{mY}"), 
+                xs=1, force_pdf_to_one=True, # TODO hack
+                tags=["ul", "nanoV10", "bul", "XToYY"])
+            for (mX, mY) in XToYY_masses_pairs
             ),
         ])
             
