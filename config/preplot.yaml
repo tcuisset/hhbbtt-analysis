@@ -25,8 +25,8 @@ pdf_scale_weights:
         isMC: self.dataset.process.isMC
         force_pdf_to_one: self.dataset.get_aux("force_pdf_to_one", False)
         dataset_name: self.dataset.name
-        isSignal: self.dataset.process.isSignal
-        scale_weights_mode: enveloppe
+        isSignal: self.dataset.process.isSignal and not self.dataset.process.get_aux("disable_scale_denorm", False)
+        scale_weights_mode: self.dataset.process.get_aux("scale_weights_mode", "enveloppe")
 
 boosted_tau_sf:
     name: boostedTauSFRDF
