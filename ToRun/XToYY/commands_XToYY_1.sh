@@ -9,7 +9,7 @@ YEAR=2018
 law run PreprocessRDFWrapper --version prod_260830c --category-name base_selection --config-name bul_${YEAR}_ZZ_v12 \
  --dataset-tags XToYY --PreprocessRDF-modules-file modulesrdf \
  --PreprocessRDF-keep-and-drop-file keep_and_drop_file_preproc_light --systematic-names central \
- --workers 5
+ --workers 15
 
 
 
@@ -27,9 +27,12 @@ law run MergeCategorizationWrapper --version prod_260830c_option1 --PreprocessRD
  --Categorization-feature-modules-file modulesrdf_cat_light --Categorization-keep-and-drop-file keep_and_drop_file_light \
  --MergeCategorization-from-DNN-inference True --systematic-names central \
  --dataset-tags XToYY  \
-  --workers 5
+  --workers 10
 
 
+
+
+##################################### DATACARDS
 
 # need to split resolved/boostedtau : reatrained DNN boostedTau only exists for boostedTau....
 law run MergePrePlotWrapper --version prod_260830c_option1  --MergeCategorization-version prod_260830c_option1 --MergeCategorization-from-DNN-inference True --Categorization-no-run --PreprocessRDF-no-run --config-name bul_${YEAR}_ZZ_v12 \
@@ -48,11 +51,11 @@ law run MergePrePlotWrapper --version prod_260830c_option1  --MergeCategorizatio
 
 
 ### for rebinning computation
-law run FeatureHistogramWrapper --version prod_260830c_option1_noRebin_v2 --MergePrePlot-version prod_260830c_option1 --PrePlot-no-run  --config-name bul_${YEAR}_ZZ_v12 \
+law run FeatureHistogramWrapper --version prod_260830c_option1_noRebin_v3 --MergePrePlot-version prod_260830c_option1 --PrePlot-no-run  --config-name bul_${YEAR}_ZZ_v12 \
  --category-names ZZ_EC90_resolved_1b_HPSTau,ZZ_EC90_resolved_2b_HPSTau,ZZ_EC90_boosted_bb_HPSTau --region-names etau_os_iso,mutau_os_iso,tautau_os_iso --FeatureHistogram-store-systematics False  \
  --FeatureHistogram-dataset-tags XToYY --FeatureHistogram-feature-tags dnn_res_500bv  --FeatureHistogram-process-group-name datacard_res_auto \
   --FeatureHistogram-hide-data False --FeatureHistogram-do-qcd False --FeatureHistogram-propagate-syst-qcd False --FeatureHistogram-pre-rebin False --FeatureHistogram-qcd-uncertainty-poisson --FeatureHistogram-from-merge-preplot True
-law run FeatureHistogramWrapper --version prod_260830c_option1_noRebin_v2 --MergePrePlot-version prod_260830c_option1 --PrePlot-no-run  --config-name bul_${YEAR}_ZZ_v12 \
+law run FeatureHistogramWrapper --version prod_260830c_option1_noRebin_v3 --MergePrePlot-version prod_260830c_option1 --PrePlot-no-run  --config-name bul_${YEAR}_ZZ_v12 \
  --category-names ZZ_EC90_boosted_bb_boostedTau --region-names etau_os_iso,mutau_os_iso,tautau_os_iso --FeatureHistogram-store-systematics False  \
  --FeatureHistogram-dataset-tags XToYY --FeatureHistogram-feature-tags dnn_res_retrained_100b  --FeatureHistogram-process-group-name datacard_res_auto \
   --FeatureHistogram-hide-data False --FeatureHistogram-do-qcd False --FeatureHistogram-propagate-syst-qcd False --FeatureHistogram-pre-rebin False --FeatureHistogram-qcd-uncertainty-poisson --FeatureHistogram-from-merge-preplot True  --workers 5
@@ -65,7 +68,7 @@ law run FeatureHistogramWrapper --version prod_260830c_option1_noRebin_v2 --Merg
 # then we can run FeatureHistogram without any further hacks
 
 source setup.sh
-COMMON="--source-masses 200 400 600 800 1000 1500  --target-my 80 91 100 200 400 --production prod_260830c_option1 --year 2018"
+COMMON="--source-masses 200 400 600 800 1000 1500  --target-my 80 91 100 150 200 300 400 --production prod_260830c_option1 --year 2018"
 python3 studies/update_xToyy_dnn_histograms.py \
   $COMMON --categories cat_ZZ_EC90_resolved_2b_HPSTau cat_ZZ_EC90_resolved_1b_HPSTau cat_ZZ_EC90_boosted_bb_HPSTau --feature-prefix dnn_ZZbbtt_500bv &
 # bkg: different prods for resolved and boosted-HPS and boostedTau
@@ -100,12 +103,13 @@ law run FeatureHistogramWrapper --version prod_260830c_option1_v4 --MergePrePlot
 
 
 
+    
 
 # ZZ 
 ZZ_EC90_boosted_bb_HPSTau ZZ_EC90_boosted_bb_boostedTau
 # here again separately for boostedTau
 law run CreateDatacardsXToYYWrapper --CreateDatacards-replace-shape-lnN True  --CreateDatacards-smooth-templates ratio  --version prod_260830c_option1_v4 --version-template prod_260830c_option1_v4/MX__MASS_MX__MY__MASS_MY__ --FeatureHistogram-version prod_260830c_option1_v4 --config-name bul_${YEAR}_ZZ_v12  \
- --resonant-masses 600,200:1000,200:1500,400:200,80:800,80:400,100:800,100:1500,100  \
+ --resonant-masses 200,80:800,80:800,91:1500,91:400,100:800,100:1500,100:800,150:1500,150:600,200:800,200:1000,200:1500,200:1500,300:1500,400  \
   --feature-names-template dnn_XToYY_MX__MASS_MX___MY__MASS_MY__ --FeatureHistogram-feature-names NO_STR --FeatureHistogram-feature-tags dnn_XToYY \
   --CreateDatacards-dataset-tags limitedBoostedTau,met,XToYY --CreateDatacards-skip-dataset-tags nonResOnly,nonDefault,badWjets,resSignal,XToYY --dataset-names-after-skip-template ggXToYYbbtt_MX__MASS_MX___MY__MASS_MY__ --FeatureHistogram-dataset-names-after-skip NO_STR --FeatureHistogram-dataset-tags limitedBoostedTau,met,XToYY  --FeatureHistogram-skip-dataset-tags nonResOnly,nonDefault,badWjets,resSignal \
  --CreateDatacards-process-group-name datacard_res_auto  --category-names ZZ_EC90_boosted_bb_boostedTau  --region-names etau_os_iso,mutau_os_iso,tautau_os_iso \
@@ -114,7 +118,7 @@ law run CreateDatacardsXToYYWrapper --CreateDatacards-replace-shape-lnN True  --
  --make-plots --FeaturePlot-dataset-tags limitedBoostedTau,met,XToYY --FeaturePlot-skip-dataset-tags nonResOnly,nonDefault,badWjets,resSignal --FeaturePlot-process-group-name datacard_res_auto \
   --FeaturePlot-blinded --FeaturePlot-stack --FeaturePlot-normalize-signals --FeaturePlot-equal-bin-width --FeaturePlot-save-png  --FeaturePlot-log-y True  --workers 8
 law run CreateDatacardsXToYYWrapper --CreateDatacards-replace-shape-lnN True  --CreateDatacards-smooth-templates ratio  --version prod_260830c_option1_v4 --version-template prod_260830c_option1_v4/MX__MASS_MX__MY__MASS_MY__ --FeatureHistogram-version prod_260830c_option1_v4 --config-name bul_${YEAR}_ZZ_v12  \
- --resonant-masses 600,200:1000,200:1500,400:200,80:800,80:400,100:800,100:1500,100  \
+ --resonant-masses 200,80:800,80:800,91:1500,91:400,100:800,100:1500,100:800,150:1500,150:600,200:800,200:1000,200:1500,200:1500,300:1500,400  \
   --feature-names-template dnn_XToYY_MX__MASS_MX___MY__MASS_MY__ --FeatureHistogram-feature-names NO_STR --FeatureHistogram-feature-tags dnn_XToYY \
   --CreateDatacards-skip-dataset-tags nonResOnly,nonDefault,badWjets,resSignal,XToYY --dataset-names-after-skip-template ggXToYYbbtt_MX__MASS_MX___MY__MASS_MY__ --FeatureHistogram-dataset-names-after-skip NO_STR --FeatureHistogram-skip-dataset-tags nonResOnly,nonDefault,badWjets,resSignal \
  --CreateDatacards-process-group-name datacard_res_auto  --category-names ZZ_EC90_boosted_bb_HPSTau,ZZ_EC90_resolved_2b_HPSTau,ZZ_EC90_resolved_1b_HPSTau  --region-names etau_os_iso,mutau_os_iso,tautau_os_iso \
@@ -124,3 +128,15 @@ law run CreateDatacardsXToYYWrapper --CreateDatacards-replace-shape-lnN True  --
   --FeaturePlot-blinded --FeaturePlot-stack --FeaturePlot-normalize-signals --FeaturePlot-equal-bin-width --FeaturePlot-save-png  --FeaturePlot-log-y True  --workers 8
 
 
+
+
+############################################# PLOTS
+
+# Background input versions and the complete cat plotting recipe:
+# ToRun/XToYY/commands_XToYY_cat.sh
+
+law run MergePrePlotWrapper --version prod_260830c_testPrePlot  --MergeCategorization-version prod_260830c_option1 --MergeCategorization-from-DNN-inference True --Categorization-no-run --PreprocessRDF-no-run --config-name bul_${YEAR}_ZZ_v12 \
+ --dataset-tags XToYY  \
+  --category-names ZZ_EC90_resolved_1b_HPSTau,ZZ_EC90_resolved_2b_HPSTau,ZZ_EC90_boosted_bb_HPSTau,ZZ_EC90_boosted_bb_boostedTau  \
+  --region-names etau_os_iso,etau_ss_iso,etau_os_inviso,etau_ss_inviso,mutau_os_iso,mutau_ss_iso,mutau_os_inviso,mutau_ss_inviso,tautau_os_iso,tautau_ss_iso,tautau_os_inviso,tautau_ss_inviso \
+  --PrePlot-feature-tags cat --PrePlot-preplot-modules-file preplot --PrePlot-store-systematics True --workers 20
