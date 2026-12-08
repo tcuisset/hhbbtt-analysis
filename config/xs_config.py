@@ -98,12 +98,17 @@ cross_section_dict = {
     "zh_ztt_hbb_vptFilter":    2296/15000*0.0161, # very very approximate estimation : 15k evts requested from Powheg, 2296 arrived at Pythia (this is ignoring any matching inefficiency !!!)
 
     # ggZH_HToBB_ZToLL : ggZH_HToBB_ZToLL_M-125_TuneCP5_13TeV-powheg-pythia8 (Powheg ggZH, Z->inclusive leptons, H undecayed.   Pythia decay H->bb)
-    # XSDB : 0.006954 -> 26 expected events in 2018 boosted_bb_boostedTau (more than data)
-    # Theory gg->ZH : 0.1227 (so ggZ_Hbb_Zll is 0.1227*0.53*0.033632*3=0.00656) https://twiki.cern.ch/twiki/bin/view/LHCPhysics/CERNYellowReportPageAt13TeV#ZH_Process
+    # NLO+NLL QCD with exact-mt NLO matching, 13 TeV = 0.13095 pb:
+    # https://arxiv.org/abs/2605.24131, Table 3 (2026 resummation result).
+    # Updated LHCHWG fixed-order NLO is 0.1184 pb (mH=125 GeV):
+    # https://arxiv.org/abs/2508.09905, Table 1. Keep as a comparison in studies.
+    # H->bb is forced in Pythia: include BR(H->bb)=0.5824 (YR4).
+    # Z->ll includes e, mu AND tau; do not apply a second tau BR in plots.
     # NB : ZH production has two distinct sources of gg→ZH: 1) a genuine NNLO contribution to what called “Drell-Yan-like”, where ZH is accompanied by two-parton radiation, gg→HZ+qqbar. 2) top- and bottom-loop induced contribution without any additional partons in the final state.
-    # Theory from LHC Higgs XS WG : xs(ggZH, Z->ll, for one lepton)=4.14fb -> xs(ggZH)=0.138
-    "ggZH_HToBB_ZToLL" : 0.006954, # XSDB
-    # NB : QCD scale on this process is +25% - 19% !!
+    # Previous XSDB normalization was 0.006954 pb.
+    "ggZH_HToBB_ZToLL" : 0.13095 * 0.5824 * (0.033632 + 0.033662 + 0.033696),
+    # NLO+NLL QCD scale +19.5%/-15.6%. This is a total-rate normalization;
+    # the POWHEG LO sample does not acquire NLO+NLL differential accuracy.
 
     ####################################################################
     ###################### Resonant Signals ############################
