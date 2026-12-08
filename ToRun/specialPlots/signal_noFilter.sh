@@ -12,6 +12,13 @@ law run PreprocessRDFWrapper --version prod_260404_noFilter_v5 --category-name b
  --PreprocessRDF-custom-condor-tag 'include : /opt/exp_soft/cms/t3/t3queue |,priority=10,T3queue=short,WNTag=el9,request_memory=3G' \
  --workers 20 
 
+ law run PreprocessRDFWrapper --version prod_260404_noFilter_v5 --category-name base --config-name bul_${YEAR}_ZbbHtt_v12 \
+ --dataset-tags nonResSignal --PreprocessRDF-modules-file modulesrdf_preprocAndCat \
+ --PreprocessRDF-keep-and-drop-file keep_and_drop_file_signal_studies --systematic-names central \
+ --PreprocessRDF-workflow htcondor --PreprocessRDF-htcondor-scheduler llrt3condor.in2p3.fr  --PreprocessRDF-poll-interval 10  \
+ --PreprocessRDF-custom-condor-tag 'include : /opt/exp_soft/cms/t3/t3queue |,priority=10,T3queue=short,WNTag=el9,request_memory=3G' \
+ --workers 20 
+
 
 law run PreprocessRDF --version prod_260404_noFilter_v5 --category-name base --config-name bul_${YEAR}_ZZ_v12 \
  --dataset-name zz_sl_signal --PreprocessRDF-modules-file modulesrdf_preprocAndCat \
@@ -31,7 +38,7 @@ for f in glob.glob(f"/data_CMS/cms/cuisset/cmt/PreprocessRDF/bul_2018_ZZ_v12/{da
 chain.SetBranchStatus("*", 0)
 # keep = ["nGenVisTau", "GenVisTau_*", ""]
 all = [x.GetName() for x in chain.GetListOfBranches()]
-keep = ["genWeight", "pairType", "isBoostedTau", "isOS", "dau1_genPartFlav", "dau2_genPartFlav", 'nLHEPart', 'LHEPart_mass', 'LHEPart_pdgId', 'LHEPart_phi', 'LHEPart_eta', 'LHEPart_pt', 'LHEPart_spin', 'LHEPart_status']
+keep = ["genWeight", "pairType", "jetCategory", "isBoostedTau", "isOS", "dau1_genPartFlav", "dau2_genPartFlav", 'nLHEPart', 'LHEPart_mass', 'LHEPart_pdgId', 'LHEPart_phi', 'LHEPart_eta', 'LHEPart_pt', 'LHEPart_spin', 'LHEPart_status']
 for b in all: 
     if b.startswith("gen") and not "eight" in b and not "PartIdx" in b and not "_matches" in b: keep.append(b)
 
@@ -116,16 +123,16 @@ for mass in  [ 200, 220, 250, 270,  300, 320, 350, 400, 450, 500, 550, # 210, 22
     out.Close()
 
 # SM ZZ
-for x in [1]:
+for (dataset_name, out_name) in [("bul_2018_ZZ_v12/zz_sl_signal", "ZZ_SM_signal"), ("bul_2018_ZbbHtt_v12/zh_zbb_htt_signal", "ZbbHtt_SM_signal"), ("bul_2018_ZbbHtt_v12/zh_ztt_hbb_signal", "ZttHbb_SM_signal"), ("bul_2018_ZZ_v12/ggf_sm", "HHbbtt_signal")]:
     chain = ROOT.TChain("Events")
-    for f in glob.glob(f"/data_CMS/cms/cuisset/cmt/PreprocessRDF/bul_2018_ZZ_v12/zz_sl_signal/cat_base/prod_260404_noFilter_v5/data_*.root"): chain.Add(f)
+    for f in glob.glob(f"/data_CMS/cms/cuisset/cmt/PreprocessRDF/{dataset_name}/cat_base/prod_260404_noFilter_v5/data_*.root"): chain.Add(f)
     chain.SetBranchStatus("*", 0)
     keep = copy.copy(base_keep)
     for b in [x.GetName() for x in chain.GetListOfBranches()]: 
         if b.startswith("cutflow_"): keep.append(b)
     print(len(keep), keep)
     for b in keep: chain.SetBranchStatus(b, 1)
-    out = ROOT.TFile(f"ZZ_SM_signal_cutflowSkim.root", "RECREATE")
+    out = ROOT.TFile(f"{out_name}_cutflowSkim.root", "RECREATE")
     new_tree = chain.CloneTree(-1, "fast")
     new_tree.Write()
     out.Close()
