@@ -602,6 +602,11 @@ class Config(BaseConfig):
             # zz_sl_background : ZZ / ZZ/gamma / ZH decaying to 2L2Q except bbtautau. Normalized using XS from XSDB
             Process("zz_sl_background", Label("ZZ SL BKG"), color=(20, 60, 255), parent_process="zz", 
                     removeZH=True, isBkgBBTT=True, genfilter_denominator_weights=False, ProcType="Zbb_Ztautau"),
+            
+            # gluon-gluon -> ZZ for studies
+            Process("ggZZ", Label("gg->ZZ"), color=(20, 60, 255), # no parent process
+                isSigBBTT=True, ProcType="Zbb_Ztautau",  isSignal=True, genfilter_denominator_weights=True, fatjet_bb_type="HHlike", btag_extrap_type="skip", disable_scale_denorm=True, scale_weights_mode="skip"
+            ),
 
             # ZH
             Process("zh_hbb_zqq", Label("zh_hbb_zqq"), color=(130, 39, 197), parent_process="zh_hbb"),

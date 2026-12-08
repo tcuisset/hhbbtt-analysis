@@ -42,6 +42,15 @@ cross_section_dict = {
 
     # not including the ZH & Z/gamma continuum contribution, NEEDS TO be normalized applying genfilter on denominator
     "zz_sl_signal":     0.172,                    # = 16.91 * 0.1512 * 0.033696 * 2 || (sigma(pp->ZZ) from theory) * BR(Z->bb) * BR(Z->tt) * 2 https://arxiv.org/pdf/1405.2219
+
+    # NLO gg->ZZ reference: https://arxiv.org/abs/1509.06734, Eq. (16).
+    # 5.1(4) fb is for e+e-mu+mu-, BOTH dilepton masses in [60,120] GeV,
+    # not inclusive ZZ. Convert in the narrow-width approximation to bbtautau:
+    # sigma(ggZZ) ~= 2.253 pb; sigma(bbtautau) ~= 0.02295 pb.
+    # This is an NLO-normalized LO+PS shape, not a differential NLO prediction.
+    # Production enforces one Z->bb and one Z->tautau (fragment.py);
+    # the framework denominator must retain those Pythia-decayed events.
+    "ggZZ": (5.1e-3 / (2 * 0.033632 * 0.033662)) * (2 * 0.1512 * 0.033696),
     
     # zz->bbtautau with LHE filter Zpt>200 : filter efficiency=(937.823) / (53064.4) = 1.767e-02 +- 6.259e-04, xs=4.658e-03 +- 1.653e-04 pb
     "zz_bbtt_vptFilter": 4.658e-03, # to be cross-checked

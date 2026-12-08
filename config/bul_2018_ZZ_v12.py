@@ -44,6 +44,15 @@ class Config_bul_2018_ZZ_v12(base_config_ZZ):
                 preplot_htcondor_workflow_params={"resolved_2b_HPSTau":{"request_cpus":8}},
                 prefix="eos.grif.fr//",
                 tags=["ul", "nanoV10", "bul", "genfilter", "nonResOnly", "signal"]),
+            
+            Dataset("ggZZ", # 
+                folder="/grid_mnt/data__data.polcms/cms/cuisset/ZHbbtautau/jobs/GGToZZTo2B2Tau_fullsim_UL18_10k/merged_NanoAOD_100MB",
+                process=self.processes.get("ggZZ"),
+                xs=self.cross_section_dict["ggZZ"], # genfilter_denominator_weights=True
+                # categorization_merging={'baseline_resolved_nobtag':1, 'boosted_bb_boostedTau': 1, 'boosted_bb_HPSTau': 1, 'resolved_1b_HPSTau': 1, 'resolved_2b_HPSTau': 1},
+                # categorization_batching={"resolved_2b_HPSTau" : 22, "resolved_1b_HPSTau" : 11},
+                # preplot_htcondor_workflow_params={"resolved_2b_HPSTau":{"request_cpus":8}},
+                tags=["ul", "nanoV10", "bul", "genfilter", "nonResOnly", "signal", "nonDefault"]),
 
             ###################################### ZZ Background ##########################################
             ###############################################################################################
